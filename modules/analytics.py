@@ -14,7 +14,7 @@ def render():
     # ============================================================
 
     stock_options = {
-        "Apple": "AAPL",
+        "City union bank": "CUB.NS",
         "Microsoft": "MSFT",
         "NVIDIA": "NVDA",
         "Reliance": "RELIANCE.NS",
