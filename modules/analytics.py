@@ -25,7 +25,7 @@ def render():
     selected_assets = st.multiselect(
         "Select Assets",
         options=list(stock_options.keys()),
-        default=["Apple", "Microsoft", "NVIDIA"]
+        default=["City union bank", "Microsoft", "NVIDIA"]
     )
 
     period = st.selectbox(
