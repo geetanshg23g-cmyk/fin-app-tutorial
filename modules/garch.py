@@ -7,25 +7,40 @@ from utils.data import get_stock_data
 
 def render():
 
-    st.title("GARCH Volatility Modelling")
-    st.write("Estimate and visualize conditional volatility using GARCH models.")
+    st.title("Banking Sector - GARCH Volatility Analysis")
+    st.write(
+        "Estimate time-varying volatility and risk "
+        "for selected banking stocks."
+    )
 
     # ============================================================
     # ########## MAKE CHANGES HERE: MODEL SETTINGS ##########
     # ============================================================
+    stock_options = {
+        "City Union Bank": "CUB.NS",
+        "HDFC Bank": "HDFCBANK.NS",
+        "Federal Bank": "FEDERALBNK.NS",
+        "Axis Bank": "AXISBANK.NS"
+    }
 
-    ticker = st.text_input("Yahoo Finance Ticker", "AAPL")
+    selected_bank = st.selectbox(
+        "Select Bank",
+        options=list(stock_options.keys()),
+        index=0
+    )
+
+    ticker = stock_options[selected_bank]
 
     period = st.selectbox(
         "Historical Period",
         ["1y", "2y", "5y"],
-        index=1
+        index=2
     )
 
     distribution = st.selectbox(
         "Error Distribution",
         ["normal", "t", "skewt"],
-        index=0
+        index=1
     )
 
     # ============================================================
