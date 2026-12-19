@@ -7,14 +7,8 @@ from modules import portfolio
 from modules import analytics
 
 
-st.set_page_config(
-    page_title="Financial Analytics - 11",
-    page_icon="📊",
-    layout="wide"
-)
-
 # ============================================================
-# SIDEBAR NAVIGATION
+# PAGE CONFIGURATION
 # ============================================================
 
 st.set_page_config(
@@ -22,6 +16,11 @@ st.set_page_config(
     page_icon="📊",
     layout="wide"
 )
+
+
+# ============================================================
+# SIDEBAR
+# ============================================================
 
 st.sidebar.title("Financial Analytics - 11")
 
@@ -41,6 +40,27 @@ st.sidebar.markdown("**Development Team**")
 st.sidebar.write("HRSSGY | Group 11")
 
 st.sidebar.divider()
+
+
+# ============================================================
+# PAGE NAVIGATION
+# ============================================================
+
+pages = {
+    "Home": None,
+    "Portfolio Analysis": portfolio.render,
+    "GARCH Modelling": garch.render,
+    "Algorithmic Trading": algorithmic_trading.render,
+    "Moving Averages": moving_averages.render,
+    "Financial Analytics": analytics.render
+}
+
+selected_page = st.sidebar.selectbox(
+    "Navigate",
+    list(pages.keys())
+)
+
+
 # ============================================================
 # HOME PAGE
 # ============================================================
@@ -51,7 +71,15 @@ if selected_page == "Home":
 
     st.subheader("Banking Sector Analysis")
 
+    st.markdown(
+        "**School of Business Management | NMIMS Bengaluru**"
+    )
+
     st.caption("Developed by HRSSGY | Group 11")
+
+    st.markdown(
+        "**Under the guidance of Dr. Neha Chhabra Roy**"
+    )
 
     st.write(
         "An interactive financial analytics application "
@@ -64,8 +92,7 @@ if selected_page == "Home":
     )
 
     st.markdown(
-        "**Peer Banks:** HDFC Bank, Federal Bank "
-        "and Axis Bank"
+        "**Peer Banks:** HDFC Bank, Federal Bank and Axis Bank"
     )
 
     st.markdown(
@@ -118,7 +145,7 @@ if selected_page == "Home":
 
     with col1:
 
-        st.markdown("### Portfolio Analysis")
+        st.markdown("### 📈 Portfolio Analysis")
 
         st.write(
             "Analyse portfolio allocation, returns, "
@@ -128,7 +155,7 @@ if selected_page == "Home":
 
     with col2:
 
-        st.markdown("### GARCH Modelling")
+        st.markdown("### 📉 GARCH Modelling")
 
         st.write(
             "Estimate conditional volatility, analyse "
@@ -138,7 +165,7 @@ if selected_page == "Home":
 
     with col3:
 
-        st.markdown("### Algorithmic Trading")
+        st.markdown("### 🤖 Algorithmic Trading")
 
         st.write(
             "Backtest moving average crossover strategies "
@@ -150,7 +177,7 @@ if selected_page == "Home":
 
     with col4:
 
-        st.markdown("### Moving Averages")
+        st.markdown("### 📊 Moving Averages")
 
         st.write(
             "Explore historical price trends, moving "
@@ -159,7 +186,7 @@ if selected_page == "Home":
 
     with col5:
 
-        st.markdown("### Financial Analytics")
+        st.markdown("### 🔍 Financial Analytics")
 
         st.write(
             "Compare historical returns, descriptive "
@@ -169,7 +196,7 @@ if selected_page == "Home":
 
     with col6:
 
-        st.markdown("### Project Objective")
+        st.markdown("### 🏦 Project Objective")
 
         st.write(
             "Apply quantitative finance and statistical "
@@ -186,8 +213,23 @@ if selected_page == "Home":
 
     st.caption(
         "Financial Analytics - 11 | HRSSGY | Group 11 | "
-        "Academic Financial Analytics Project"
+        "NMIMS Bengaluru"
     )
+
+    st.caption(
+        "Faculty Mentor: Dr. Neha Chhabra Roy"
+    )
+
+    st.caption(
+        "An independent student-developed academic project. "
+        "For educational and research purposes only. "
+        "The application does not constitute investment advice."
+    )
+
+
+# ============================================================
+# RENDER SELECTED MODULE
+# ============================================================
 
 else:
 
