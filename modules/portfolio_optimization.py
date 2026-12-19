@@ -380,6 +380,7 @@ def render():
                     objective_volatility(solution.x) * 100
                 )
 
+        
         # ====================================================
         # EFFICIENT FRONTIER CHART
         # ====================================================
@@ -388,22 +389,7 @@ def render():
 
         fig = go.Figure()
 
-        fig.add_trace(go.Scatter(
-            x=simulated_volatility * 100,
-            y=simulated_returns * 100,
-            mode="markers",
-            name="Simulated Portfolios",
-            marker=dict(
-                size=5,
-                color=simulated_sharpe,
-                colorscale="Viridis",
-                showscale=True,
-                colorbar=dict(
-                    title="Sharpe Ratio"
-                ),
-                opacity=0.5
-            )
-        ))
+        # Efficient Frontier
 
         fig.add_trace(go.Scatter(
             x=frontier_volatility,
@@ -416,14 +402,23 @@ def render():
             )
         ))
 
-        colors = {
-            "Equal Weight": "purple",
-            "Minimum Variance": "cyan",
-            "Maximum Sharpe": "orange",
-            "Maximum Return": "red"
+        # Selected optimal portfolios
+
+        chart_portfolios = {
+            "Minimum Risk": (
+                min_variance.x, "#00BFFF"
+            ),
+
+            "Maximum Sharpe / Optimal Portfolio": (
+                max_sharpe.x, "#FFD700"
+            ),
+
+            "Maximum Return": (
+                max_return_weights, "#FF6347"
+            )
         }
 
-        for name, weights in optimized_portfolios.items():
+        for name, (weights, color) in chart_portfolios.items():
 
             ret, vol, sharpe = portfolio_performance(
                 weights
@@ -436,23 +431,54 @@ def render():
                 name=name,
                 marker=dict(
                     size=15,
-                    color=colors[name],
-                    symbol="diamond"
+                    color=color,
+                    symbol="diamond",
+                    line=dict(
+                        color="white",
+                        width=1
+                    )
+                ),
+                hovertemplate=(
+                    f"<b>{name}</b><br>"
+                    f"Annual Return: {ret * 100:.2f}%<br>"
+                    f"Annual Risk: {vol * 100:.2f}%<br>"
+                    f"Sharpe Ratio: {sharpe:.3f}"
+                    "<extra></extra>"
                 )
             ))
 
         fig.update_layout(
-            title="Banking Portfolio Risk-Return Trade-off",
-            xaxis_title="Annualized Volatility (%)",
-            yaxis_title="Annualized Mean Return (%)",
+            title="Banking Portfolio - Efficient Frontier",
+            xaxis_title="Annualized Risk (%)",
+            yaxis_title="Annualized Return (%)",
             template="plotly_dark",
-            height=600
+            height=550,
+
+            legend=dict(
+                orientation="h",
+                x=0.5,
+                xanchor="center",
+                y=-0.20,
+                yanchor="top"
+            ),
+
+            margin=dict(
+                l=70,
+                r=50,
+                t=70,
+                b=120
+            ),
+
+            font=dict(size=13),
+
+            hovermode="closest"
         )
 
         st.plotly_chart(
             fig,
             use_container_width=True
         )
+
 
         # ====================================================
         # OUT-OF-SAMPLE PERFORMANCE
