@@ -22,14 +22,14 @@ st.sidebar.caption("City Union Bank & Peer Analysis")
 # ============================================================
 
 
-    st.title("Banking Sector - Financial Analytics")
+st.title("Banking Sector - Financial Analytics")
 
-    st.write(
+st.write(
         "A comparative financial analytics project focusing on "
         "City Union Bank, HDFC Bank, Federal Bank and Axis Bank."
     )
 
-    st.markdown("**Primary Bank:** City Union Bank")
+ st.markdown("**Primary Bank:** City Union Bank")
 
     st.markdown(
         "**Peer Banks:** HDFC Bank, Federal Bank and Axis Bank"
