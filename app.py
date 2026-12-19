@@ -17,28 +17,30 @@ st.set_page_config(
 # SIDEBAR NAVIGATION
 # ============================================================
 
+st.set_page_config(
+    page_title="Financial Analytics - 11",
+    page_icon="📊",
+    layout="wide"
+)
+
 st.sidebar.title("Financial Analytics - 11")
 
-st.sidebar.caption("Banking Sector Analysis")
-
-st.sidebar.markdown("**HRSSGY | Group 11**")
+st.sidebar.caption(
+    "Banking Sector Research & Quantitative Analytics"
+)
 
 st.sidebar.divider()
 
-pages = {
-    "Home": None,
-    "Portfolio Analysis": portfolio.render,
-    "GARCH Modelling": garch.render,
-    "Algorithmic Trading": algorithmic_trading.render,
-    "Moving Averages": moving_averages.render,
-    "Financial Analytics": analytics.render
-}
+st.sidebar.markdown("**Institution**")
+st.sidebar.write("NMIMS Bengaluru")
 
-selected_page = st.sidebar.selectbox(
-    "Navigate",
-    list(pages.keys())
-)
+st.sidebar.markdown("**Faculty Mentor**")
+st.sidebar.write("Dr. Neha Chhabra Roy")
 
+st.sidebar.markdown("**Development Team**")
+st.sidebar.write("HRSSGY | Group 11")
+
+st.sidebar.divider()
 # ============================================================
 # HOME PAGE
 # ============================================================
