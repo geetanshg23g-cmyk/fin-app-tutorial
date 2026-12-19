@@ -7,29 +7,44 @@ from utils.data import get_stock_data
 
 def render():
 
-    st.title("Algorithmic Trading")
-    st.write("Build and evaluate a simple rule-based trading strategy.")
-
+       st.title("Banking Stocks - Algorithmic Trading")
+    st.write(
+        "Evaluate moving average crossover strategies "
+        "for selected banking stocks."
+    )
     # ============================================================
-    # ########## MAKE CHANGES HERE: STRATEGY SETTINGS ##########
+    # BANK STOCK SELECTION AND STRATEGY SETTINGS
     # ============================================================
 
-    ticker = st.text_input("Yahoo Finance Ticker", "AAPL")
+    stock_options = {
+        "City Union Bank": "CUB.NS",
+        "HDFC Bank": "HDFCBANK.NS",
+        "Federal Bank": "FEDERALBNK.NS",
+        "Axis Bank": "AXISBANK.NS"
+    }
+
+    selected_bank = st.selectbox(
+        "Select Bank",
+        options=list(stock_options.keys()),
+        index=0
+    )
+
+    ticker = stock_options[selected_bank]
 
     period = st.selectbox(
         "Backtesting Period",
         ["6mo", "1y", "2y", "5y"],
-        index=1
+        index=2
     )
 
     short_window = st.slider(
         "Short SMA",
-        5, 50, 7
+        5, 50, 20
     )
 
     long_window = st.slider(
         "Long SMA",
-        20, 200, 30
+        20, 200, 50
     )
 
     # ============================================================
