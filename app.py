@@ -5,7 +5,7 @@ from modules import garch
 from modules import algorithmic_trading
 from modules import portfolio
 from modules import analytics
-
+from modules import portfolio_optimization
 
 # ============================================================
 # PAGE CONFIGURATION
@@ -49,12 +49,12 @@ st.sidebar.divider()
 pages = {
     "Home": None,
     "Portfolio Analysis": portfolio.render,
+    "Portfolio Optimization": portfolio_optimization.render,
     "GARCH Modelling": garch.render,
     "Algorithmic Trading": algorithmic_trading.render,
     "Moving Averages": moving_averages.render,
     "Financial Analytics": analytics.render
 }
-
 selected_page = st.sidebar.selectbox(
     "Navigate",
     list(pages.keys())
