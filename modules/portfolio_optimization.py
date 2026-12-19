@@ -364,58 +364,86 @@ def render():
 
             return
 
+     
         # ====================================================
-        # OPTIMAL PORTFOLIO - IDEAL POINT METHOD
+        # OPTIMAL PORTFOLIO - TARGET RETURN METHOD
         # ====================================================
 
-        frontier_risk_array = np.array(
-            frontier_volatility
+        st.subheader("Portfolio Optimization Objective")
+
+        min_target = float(
+            portfolio_performance(min_risk_weights)[0] * 100
         )
 
-        frontier_return_array = np.array(
-            frontier_returns
+        max_target = float(
+            mean_returns.max() * 100
         )
 
-        min_risk_value = frontier_risk_array.min()
+        if max_target - min_target < 1e-6:
 
-        max_risk_value = frontier_risk_array.max()
+            target_return = min_target / 100
 
-        max_return_value = frontier_return_array.max()
+            optimal_weights = min_risk_weights.copy()
 
-        min_return_value = frontier_return_array.min()
+            st.info(
+                "The feasible return range is effectively constant."
+            )
 
-        risk_range = max(
-            max_risk_value - min_risk_value,
-            1e-10
+        else:
+
+            target_return = st.number_input(
+                "Target Annualized Return (%)",
+                min_value=min_target,
+                max_value=max_target,
+                value=(min_target + max_target) / 2,
+                step=0.1,
+                format="%.3f"
+            ) / 100
+
+            optimal_constraints = (
+
+                {
+                    "type": "eq",
+                    "fun": lambda w: np.sum(w) - 1
+                },
+
+                {
+                    "type": "eq",
+                    "fun": lambda w:
+                        np.dot(
+                            w,
+                            mean_returns.values
+                        ) - target_return
+                }
+            )
+
+            optimal_solution = minimize(
+                objective_variance,
+                initial_weights,
+                method="SLSQP",
+                bounds=bounds,
+                constraints=optimal_constraints,
+                options={
+                    "maxiter": 1000,
+                    "ftol": 1e-12
+                }
+            )
+
+            if not optimal_solution.success:
+
+                st.error(
+                    "Target return optimization failed."
+                )
+
+                return
+
+            optimal_weights = optimal_solution.x
+
+        st.caption(
+            "The optimal portfolio minimizes risk "
+            "for the selected target return."
         )
 
-        return_range = max(
-            max_return_value - min_return_value,
-            1e-10
-        )
-
-        normalized_risk = (
-            frontier_risk_array - min_risk_value
-        ) / risk_range
-
-        normalized_return_gap = (
-            max_return_value - frontier_return_array
-        ) / return_range
-
-        # Minimize the distance from the ideal point.
-
-        ideal_distance = np.sqrt(
-            normalized_risk ** 2
-            + normalized_return_gap ** 2
-        )
-
-        optimal_index = np.argmin(
-            ideal_distance
-        )
-
-        optimal_weights = frontier_weights[
-            optimal_index
-        ]
 
         # ====================================================
         # FINAL PORTFOLIOS
@@ -537,13 +565,182 @@ def render():
             use_container_width=True
         )
 
+       
         # ====================================================
-        # CLEAN EFFICIENT FRONTIER CHART
+        # PORTFOLIO SIMULATION AND EFFICIENT FRONTIER
         # ====================================================
 
         st.subheader("Efficient Frontier")
 
+        # Generate simulated long-only portfolios.
+
+        rng = np.random.default_rng(42)
+
+        random_weights = rng.dirichlet(
+            np.ones(n),
+            size=5000
+        )
+
+        simulated_returns = (
+            random_weights @ mean_returns.values
+        )
+
+        simulated_variance = np.einsum(
+            "ij,jk,ik->i",
+            random_weights,
+            covariance.values,
+            random_weights
+        )
+
+        simulated_volatility = np.sqrt(
+            np.maximum(simulated_variance, 0)
+        )
+
+        simulated_sharpe = np.divide(
+            simulated_returns - risk_free_rate,
+            simulated_volatility,
+            out=np.full(5000, np.nan),
+            where=simulated_volatility > 0
+        )
+
+        # ====================================================
+        # LOWER MINIMUM-VARIANCE BOUNDARY
+        # ====================================================
+
+        lower_returns = []
+
+        lower_volatility = []
+
+        lower_targets = np.linspace(
+            mean_returns.min(),
+            portfolio_performance(min_risk_weights)[0],
+            40
+        )
+
+        for target in lower_targets:
+
+            lower_constraints = (
+
+                {
+                    "type": "eq",
+                    "fun": lambda w: np.sum(w) - 1
+                },
+
+                {
+                    "type": "eq",
+                    "fun": lambda w, t=target:
+                        np.dot(
+                            w,
+                            mean_returns.values
+                        ) - t
+                }
+            )
+
+            solution = minimize(
+                objective_variance,
+                initial_weights,
+                method="SLSQP",
+                bounds=bounds,
+                constraints=lower_constraints,
+                options={
+                    "maxiter": 1000,
+                    "ftol": 1e-12
+                }
+            )
+
+            if solution.success:
+
+                ret, vol, _ = portfolio_performance(
+                    solution.x
+                )
+
+                lower_returns.append(ret * 100)
+
+                lower_volatility.append(vol * 100)
+
+        # ====================================================
+        # MAIN FIGURE
+        # ====================================================
+
         fig = go.Figure()
+
+        # Simulated portfolio combinations.
+
+        fig.add_trace(go.Scatter(
+
+            x=simulated_volatility * 100,
+
+            y=simulated_returns * 100,
+
+            mode="markers",
+
+            name="Simulated Portfolios",
+
+            showlegend=False,
+
+            marker=dict(
+
+                size=5,
+
+                color=simulated_sharpe,
+
+                colorscale="Viridis",
+
+                opacity=0.65,
+
+                showscale=True,
+
+                colorbar=dict(
+
+                    title=dict(
+                        text="Sharpe Ratio",
+                        side="right"
+                    ),
+
+                    x=1.04,
+
+                    y=0.5,
+
+                    len=0.90,
+
+                    thickness=18,
+
+                    tickformat=".2f"
+                )
+            ),
+
+            customdata=simulated_sharpe,
+
+            hovertemplate=(
+                "Risk: %{x:.2f}%<br>"
+                "Return: %{y:.2f}%<br>"
+                "Sharpe: %{customdata:.3f}"
+                "<extra></extra>"
+            )
+        ))
+
+        # Lower, inefficient boundary.
+
+        fig.add_trace(go.Scatter(
+
+            x=lower_volatility,
+
+            y=lower_returns,
+
+            mode="lines",
+
+            showlegend=False,
+
+            name="Inefficient Boundary",
+
+            line=dict(
+                color="#999999",
+                width=2,
+                dash="dash"
+            )
+        ))
+
+        # Upper efficient frontier.
 
         fig.add_trace(go.Scatter(
 
@@ -556,41 +753,46 @@ def render():
             name="Efficient Frontier",
 
             line=dict(
-                color="#E5E7EB",
-                width=3
-            ),
-
-            hovertemplate=(
-                "Risk: %{x:.2f}%<br>"
-                "Return: %{y:.2f}%"
-                "<extra>Efficient Frontier</extra>"
+                color="#D32F2F",
+                width=3,
+                dash="dash"
             )
         ))
+
+        # ====================================================
+        # HIGHLIGHT IMPORTANT PORTFOLIOS
+        # ====================================================
 
         chart_portfolios = {
 
             "Minimum Risk": (
                 min_risk_weights,
-                "#00BFFF"
+                "#1565C0",
+                "circle"
             ),
 
             "Maximum Sharpe": (
                 max_sharpe_weights,
-                "#FFD700"
+                "#EF6C00",
+                "star"
             ),
 
             "Optimal Portfolio": (
                 optimal_weights,
-                "#C084FC"
+                "#8E24AA",
+                "diamond"
             ),
 
             "Maximum Return": (
                 max_return_weights,
-                "#FF6347"
+                "#D32F2F",
+                "triangle-up"
             )
         }
 
-        for name, (weights, color) in chart_portfolios.items():
+        for name, (weights, color, symbol) in (
+            chart_portfolios.items()
+        ):
 
             ret, vol, sharpe = (
                 portfolio_performance(weights)
@@ -607,12 +809,16 @@ def render():
                 name=name,
 
                 marker=dict(
-                    size=16,
+
+                    size=15,
+
                     color=color,
-                    symbol="diamond",
+
+                    symbol=symbol,
+
                     line=dict(
                         color="white",
-                        width=1
+                        width=1.5
                     )
                 ),
 
@@ -625,49 +831,100 @@ def render():
                 )
             ))
 
+        # Target return reference line.
+
+        fig.add_hline(
+
+            y=target_return * 100,
+
+            line_dash="dot",
+
+            line_color="#8E24AA",
+
+            line_width=1,
+
+            opacity=0.6
+        )
+
+        # ====================================================
+        # CHART FORMATTING
+        # ====================================================
+
         fig.update_layout(
 
             title=dict(
-                text="Banking Portfolio - Efficient Frontier",
-                font=dict(size=20),
-                x=0.02
+                text="Banking Portfolio Efficient Frontier",
+                x=0.5,
+                font=dict(size=20)
+            ),
+
+            template="plotly_white",
+
+            paper_bgcolor="#F4F4F4",
+
+            plot_bgcolor="#F4F4F4",
+
+            font=dict(
+                family="Arial",
+                size=13,
+                color="#222222"
             ),
 
             xaxis=dict(
-                title="Annualized Risk (%)",
+
+                title="Annualized Volatility (%)",
+
                 tickformat=".1f",
+
                 ticksuffix="%",
+
+                gridcolor="#D5D5D5",
+
+                zeroline=False,
+
                 automargin=True
             ),
 
             yaxis=dict(
+
                 title="Annualized Return (%)",
+
                 tickformat=".1f",
+
                 ticksuffix="%",
+
+                gridcolor="#D5D5D5",
+
+                zeroline=False,
+
                 automargin=True
             ),
 
-            template="plotly_dark",
-
-            height=580,
-
-            font=dict(size=13),
-
             legend=dict(
+
                 orientation="h",
+
                 x=0.5,
+
                 xanchor="center",
+
                 y=-0.20,
+
                 yanchor="top",
-                font=dict(size=12)
+
+                font=dict(size=12),
+
+                bgcolor="rgba(0,0,0,0)"
             ),
 
             margin=dict(
                 l=75,
-                r=50,
+                r=110,
                 t=80,
                 b=130
             ),
+
+            height=650,
 
             hovermode="closest"
         )
@@ -678,10 +935,11 @@ def render():
         )
 
         st.caption(
-            "The Optimal Portfolio is identified using "
-            "the Ideal Point Method, which balances "
-            "return maximization and risk minimization "
-            "with equal importance."
+            "The red dashed curve represents the efficient "
+            "frontier. The grey dashed curve below the minimum "
+            "risk point is the inefficient boundary. "
+            "The purple marker identifies the minimum-risk "
+            "portfolio for the selected target return."
         )
 
         # ====================================================
@@ -884,14 +1142,14 @@ def render():
             Maximizes excess return per unit of
             portfolio volatility.
 
-            **Optimal Portfolio**
+             **Optimal Portfolio**
 
-            Uses the Ideal Point Method to identify
-            the best compromise between maximum return
-            and minimum risk.
+            Identifies the minimum-risk portfolio
+            for a specified target annualized return.
 
-            Both objectives are normalized and assigned
-            equal importance.
+            Portfolio weights are determined using
+            constrained mean-variance optimization
+            under Markowitz Portfolio Theory.
 
             **Maximum Return Portfolio**
 
