@@ -10,30 +10,30 @@ def render():
     st.title("Portfolio Analysis")
     st.write("Explore portfolio performance using selected market assets.")
 
+   
     # ============================================================
-    # ########## MAKE CHANGES HERE: ASSET SELECTION ##########
+    # BANKING SECTOR PORTFOLIO SELECTION
     # ============================================================
 
     stock_options = {
-        "Apple": "AAPL",
-        "Microsoft": "MSFT",
-        "NVIDIA": "NVDA",
-        "Reliance": "RELIANCE.NS",
-        "TCS": "TCS.NS",
-        "Infosys": "INFY.NS"
+        "City Union Bank": "CUB.NS",
+        "HDFC Bank": "HDFCBANK.NS",
+        "Federal Bank": "FEDERALBNK.NS",
+        "Axis Bank": "AXISBANK.NS"
     }
 
     selected_assets = st.multiselect(
-        "Select Portfolio Assets",
+        "Select Portfolio Banks",
         options=list(stock_options.keys()),
-        default=["Apple", "Microsoft"]
+        default=list(stock_options.keys())
     )
 
     period = st.selectbox(
         "Portfolio Period",
         ["6mo", "1y", "2y", "5y"],
-        index=1
+        index=2
     )
+
 
     # ============================================================
     # ########## END CUSTOMIZATION ZONE ##########
@@ -60,12 +60,65 @@ def render():
         # ########## MAKE CHANGES HERE: PORTFOLIO WEIGHTS ##########
         # ============================================================
 
-        weights = [1 / len(prices.columns)] * len(prices.columns)
+      
+        # ========================================================
+        # PORTFOLIO WEIGHT ALLOCATION
+        # ========================================================
+
+        allocation_method = st.selectbox(
+            "Portfolio Allocation Method",
+            ["Equal Weight", "City Union Bank Focused"]
+        )
+
+        n = len(prices.columns)
+
+        if (
+            allocation_method == "City Union Bank Focused"
+            and "CUB.NS" in prices.columns
+            and n > 1
+        ):
+            weights = [
+                0.40 if ticker == "CUB.NS"
+                else 0.60 / (n - 1)
+                for ticker in prices.columns
+            ]
+
+        else:
+            weights = [1 / n] * n
+
 
         # ============================================================
         # ########## END CUSTOMIZATION ZONE ##########
         # ============================================================
 
+        portfolio_returns = returns.dot(weights)
+        
+        
+        # Annualized portfolio risk and return
+
+        annual_return = portfolio_returns.mean() * 252
+
+        annual_volatility = (
+            portfolio_returns.std() * (252 ** 0.5)
+        )
+
+        st.subheader("Portfolio Risk and Return")
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.metric(
+                "Annualized Mean Return",
+                f"{annual_return * 100:.2f}%"
+            )
+
+        with col2:
+            st.metric(
+                "Annualized Volatility",
+                f"{annual_volatility * 100:.2f}%"
+            )
+#OLD CODE
+        
         returns = prices.pct_change().dropna()
 
         portfolio_returns = returns.dot(weights)
