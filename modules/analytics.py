@@ -6,32 +6,34 @@ from utils.data import get_multiple_stock_data
 
 def render():
 
-    st.title("Financial Analytics")
-    st.write("Explore descriptive statistics and relationships between assets.")
+     st.title("Banking Sector - Financial Analytics")
+    st.write(
+        "Comparative analysis of City Union Bank, HDFC Bank, "
+        "Federal Bank and Axis Bank."
+    )
 
+   
     # ============================================================
-    # ########## MAKE CHANGES HERE: ASSET SELECTION ##########
+    # ASSET SELECTION - BANKING SECTOR
     # ============================================================
 
     stock_options = {
-        "City union bank": "CUB.NS",
-        "Microsoft": "MSFT",
-        "NVIDIA": "NVDA",
-        "Reliance": "RELIANCE.NS",
-        "TCS": "TCS.NS",
-        "Infosys": "INFY.NS"
+        "City Union Bank": "CUB.NS",
+        "HDFC Bank": "HDFCBANK.NS",
+        "Federal Bank": "FEDERALBNK.NS",
+        "Axis Bank": "AXISBANK.NS"
     }
 
     selected_assets = st.multiselect(
-        "Select Assets",
+        "Select Banks",
         options=list(stock_options.keys()),
-        default=["City union bank", "Microsoft", "NVIDIA"]
+        default=list(stock_options.keys())
     )
 
     period = st.selectbox(
         "Analysis Period",
         ["6mo", "1y", "2y", "5y"],
-        index=1
+        index=2
     )
 
     # ============================================================
