@@ -9,23 +9,21 @@ def render():
 
     st.title("Moving Average Analysis")
     st.write("Explore Simple Moving Averages using historical market data.")
-
     # ============================================================
-    # ########## MAKE CHANGES HERE: STOCK SELECTION ##########
+    # BANK STOCK SELECTION
     # ============================================================
 
     stock_options = {
-        "Apple": "AAPL",
-        "Microsoft": "MSFT",
-        "NVIDIA": "NVDA",
-        "Reliance Industries": "RELIANCE.NS",
-        "TCS": "TCS.NS",
-        "Infosys": "INFY.NS"
+        "City Union Bank": "CUB.NS",
+        "HDFC Bank": "HDFCBANK.NS",
+        "Federal Bank": "FEDERALBNK.NS",
+        "Axis Bank": "AXISBANK.NS"
     }
 
     selected_stock = st.selectbox(
-        "Select Company",
-        list(stock_options.keys())
+        "Select Bank",
+        list(stock_options.keys()),
+        index=0
     )
 
     ticker = stock_options[selected_stock]
@@ -95,12 +93,12 @@ def render():
 
     st.subheader("Moving Average Parameters")
 
-    available_smas = [7, 14, 21, 50, 100, 200]
+    available_smas = [7, 14, 20, 50, 100, 200]
 
     selected_smas = st.multiselect(
         "Select SMA periods",
         options=available_smas,
-        default=[7, 14]
+        default=[20, 50, 200]
     )
 
     custom_sma = st.number_input(
@@ -159,15 +157,14 @@ def render():
             )
         )
 
-    fig.update_layout(
+        fig.update_layout(
         title=f"{selected_stock} - Moving Average Analysis",
         xaxis_title="Date",
-        yaxis_title="Price",
+        yaxis_title="Adjusted Price (INR)",
         template="plotly_dark",
         hovermode="x unified",
         height=600
     )
-
     st.plotly_chart(fig, use_container_width=True)
 
     # ============================================================
