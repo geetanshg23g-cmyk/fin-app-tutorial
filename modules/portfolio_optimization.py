@@ -268,7 +268,7 @@ def render():
         ] = 1.0
 
         # ====================================================
-        # MAXIMUM SHARPE RATIO PORTFOLIO
+        # MAXIMUM SHARPE PORTFOLIO
         # ====================================================
 
         sharpe_candidates = []
@@ -458,6 +458,7 @@ def render():
                 step=0.1,
 
                 format="%.3f"
+
             ) / 100
 
             st.caption(
@@ -485,7 +486,7 @@ def render():
         )
 
         # ====================================================
-        # FINAL PORTFOLIO ALLOCATIONS
+        # FINAL PORTFOLIOS
         # ====================================================
 
         optimized_portfolios = {
@@ -507,7 +508,7 @@ def render():
         }
 
         # ====================================================
-        # PORTFOLIO WEIGHT COMPARISON
+        # PORTFOLIO ALLOCATION TABLE
         # ====================================================
 
         st.subheader("Portfolio Weight Allocation (%)")
@@ -523,7 +524,7 @@ def render():
         )
 
         # ====================================================
-        # OPTIMAL PORTFOLIO METRICS
+        # OPTIMAL PORTFOLIO SUMMARY
         # ====================================================
 
         opt_return, opt_risk, opt_sharpe = (
@@ -557,7 +558,8 @@ def render():
 
         optimal_allocation = pd.DataFrame({
 
-            "Bank": selected_assets,
+            "Bank":
+                selected_assets,
 
             "Optimal Weight (%)":
                 optimal_weights * 100,
@@ -573,7 +575,7 @@ def render():
         )
 
         # ====================================================
-        # TRAINING PERIOD PERFORMANCE
+        # PORTFOLIO PERFORMANCE COMPARISON
         # ====================================================
 
         results = []
@@ -651,7 +653,7 @@ def render():
         )
 
         # ====================================================
-        # LOWER MINIMUM-VARIANCE BOUNDARY
+        # INEFFICIENT LOWER BOUNDARY
         # ====================================================
 
         lower_returns = []
@@ -698,7 +700,7 @@ def render():
 
         fig = go.Figure()
 
-        # Simulated portfolios
+        # Simulated Portfolios
 
         fig.add_trace(go.Scatter(
 
@@ -727,8 +729,11 @@ def render():
                 colorbar=dict(
 
                     title=dict(
+
                         text="Sharpe Ratio",
+
                         side="right",
+
                         font=dict(
                             size=15,
                             color="#111827"
@@ -750,15 +755,6 @@ def render():
 
                     thickness=18
                 )
-            ),
-
-            customdata=simulated_sharpe,
-
-            hovertemplate=(
-                "Risk: %{x:.2f}%<br>"
-                "Return: %{y:.2f}%<br>"
-                "Sharpe: %{customdata:.3f}"
-                "<extra></extra>"
             )
         ))
 
@@ -863,18 +859,10 @@ def render():
                         color="#FFFFFF",
                         width=1.5
                     )
-                ),
-
-                hovertemplate=(
-                    f"<b>{name}</b><br>"
-                    f"Return: {ret * 100:.2f}%<br>"
-                    f"Risk: {vol * 100:.2f}%<br>"
-                    f"Sharpe Ratio: {sharpe:.3f}"
-                    "<extra></extra>"
                 )
             ))
 
-        # Target return reference line
+        # Target Return reference line
 
         fig.add_hline(
 
@@ -890,7 +878,7 @@ def render():
         )
 
         # ====================================================
-        # HIGH-CONTRAST CHART FORMATTING
+        # HIGH-CONTRAST STATIC CHART FORMATTING
         # ====================================================
 
         fig.update_layout(
@@ -951,7 +939,9 @@ def render():
 
                 autorange=True,
 
-                automargin=True
+                automargin=True,
+
+                fixedrange=True
             ),
 
             yaxis=dict(
@@ -985,7 +975,9 @@ def render():
 
                 autorange=True,
 
-                automargin=True
+                automargin=True,
+
+                fixedrange=True
             ),
 
             legend=dict(
@@ -1009,18 +1001,6 @@ def render():
                 bgcolor="#FFFFFF"
             ),
 
-            hoverlabel=dict(
-
-                bgcolor="#FFFFFF",
-
-                bordercolor="#374151",
-
-                font=dict(
-                    color="#111827",
-                    size=13
-                )
-            ),
-
             margin=dict(
                 l=85,
                 r=120,
@@ -1030,16 +1010,33 @@ def render():
 
             height=650,
 
-            hovermode="closest"
+            dragmode=False,
+
+            hovermode=False
         )
 
-        # Disable Streamlit's default chart theme.
-        # This prevents light text on the white background.
+        # ====================================================
+        # DISPLAY COMPLETELY STATIC EFFICIENT FRONTIER
+        # ====================================================
 
         st.plotly_chart(
+
             fig,
+
             use_container_width=True,
-            theme=None
+
+            theme=None,
+
+            config={
+
+                "staticPlot": True,
+
+                "displayModeBar": False,
+
+                "scrollZoom": False,
+
+                "doubleClick": False
+            }
         )
 
         st.caption(
@@ -1133,7 +1130,7 @@ def render():
         )
 
         # ====================================================
-        # INVESTMENT PERFORMANCE CHART
+        # INVESTMENT GROWTH CHART
         # ====================================================
 
         growth = pd.concat([
@@ -1186,7 +1183,9 @@ def render():
                 name=name,
 
                 line=dict(
+
                     color=line_colors[name],
+
                     width=3
                     if name == "Optimal Portfolio"
                     else 2
@@ -1198,13 +1197,14 @@ def render():
             template="plotly_white",
 
             title=dict(
-                text=(
-                    f"Growth of ₹{initial_investment:,}"
-                ),
+
+                text=f"Growth of ₹{initial_investment:,}",
+
                 x=0.5,
+
                 font=dict(
                     color="#111827",
-                    size=21
+                    size=22
                 )
             ),
 
@@ -1219,36 +1219,49 @@ def render():
             ),
 
             xaxis=dict(
+
                 title=dict(
                     text="Date",
                     font=dict(color="#111827")
                 ),
+
                 tickfont=dict(color="#111827"),
+
                 gridcolor="#D1D5DB",
-                automargin=True
+
+                automargin=True,
+
+                fixedrange=True
             ),
 
             yaxis=dict(
+
                 title=dict(
                     text="Investment Value (INR)",
                     font=dict(color="#111827")
                 ),
+
                 tickfont=dict(color="#111827"),
+
                 gridcolor="#D1D5DB",
-                automargin=True
+
+                automargin=True,
+
+                fixedrange=True
             ),
 
             legend=dict(
-                orientation="h",
-                x=0.5,
-                xanchor="center",
-                y=-0.20,
-                yanchor="top",
-                font=dict(color="#111827")
-            ),
 
-            hoverlabel=dict(
-                bgcolor="#FFFFFF",
+                orientation="h",
+
+                x=0.5,
+
+                xanchor="center",
+
+                y=-0.20,
+
+                yanchor="top",
+
                 font=dict(color="#111827")
             ),
 
@@ -1259,19 +1272,39 @@ def render():
                 b=120
             ),
 
-            hovermode="x unified",
+            height=550,
 
-            height=550
-        )
+            dragmode=False,
 
-        st.plotly_chart(
-            fig_growth,
-            use_container_width=True,
-            theme=None
+            hovermode=False
         )
 
         # ====================================================
-        # METHODOLOGY AND INTERPRETATION
+        # DISPLAY COMPLETELY STATIC GROWTH CHART
+        # ====================================================
+
+        st.plotly_chart(
+
+            fig_growth,
+
+            use_container_width=True,
+
+            theme=None,
+
+            config={
+
+                "staticPlot": True,
+
+                "displayModeBar": False,
+
+                "scrollZoom": False,
+
+                "doubleClick": False
+            }
+        )
+
+        # ====================================================
+        # METHODOLOGY
         # ====================================================
 
         with st.expander("Portfolio Optimization Methodology"):
@@ -1284,20 +1317,18 @@ def render():
 
             **Maximum Sharpe Portfolio**
 
-            Maximizes excess return per unit
-            of portfolio volatility.
+            Maximizes excess return per unit of risk.
 
             **Optimal Portfolio**
 
-            Minimizes portfolio variance while achieving
-            the annualized return selected by the user.
+            Identifies the minimum-risk portfolio
+            for the annualized target return
+            selected by the user.
 
             **Maximum Return Portfolio**
 
-            Maximizes expected portfolio return.
-            Without a risk constraint, it allocates
-            capital to a stock with the highest
-            estimated annualized mean return.
+            Maximizes expected portfolio return
+            without a separate risk constraint.
 
             **Efficient Frontier**
 
@@ -1306,21 +1337,20 @@ def render():
 
             **Monte Carlo Simulation**
 
-            Displays 5,000 randomly generated long-only
-            portfolio allocations, coloured according
-            to their Sharpe ratios.
+            Generates 5,000 random long-only portfolio
+            allocations to visualize the investment
+            opportunity set.
 
             **Equal Weight Portfolio**
 
             Allocates an equal proportion of capital
-            to each selected banking stock.
+            to each selected bank.
 
             **Out-of-Sample Analysis**
 
             Portfolio weights are estimated using the
             first 70% of historical observations.
-
-            Performance is then evaluated using the
+            Performance is evaluated using the
             remaining 30% without re-optimizing weights.
             """)
 
