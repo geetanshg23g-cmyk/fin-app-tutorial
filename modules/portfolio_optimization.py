@@ -13,8 +13,8 @@ def render():
     st.title("Banking Portfolio Optimization")
 
     st.write(
-        "Identify optimal portfolio allocations across "
-        "City Union Bank and its selected peer banks."
+        "Optimize portfolio allocation across City Union Bank "
+        "and its selected peer banks using risk and return analysis."
     )
 
     # ========================================================
@@ -48,11 +48,10 @@ def render():
         step=0.25
     ) / 100
 
-    simulations = st.slider(
-        "Number of Portfolio Simulations",
+    initial_investment = st.number_input(
+        "Initial Investment (INR)",
         min_value=1000,
-        max_value=10000,
-        value=5000,
+        value=100000,
         step=1000
     )
 
@@ -69,7 +68,7 @@ def render():
     try:
 
         # ====================================================
-        # HISTORICAL DATA
+        # HISTORICAL DATA COLLECTION
         # ====================================================
 
         prices = get_multiple_stock_data(
@@ -78,7 +77,7 @@ def render():
 
         if prices.empty:
 
-            st.warning("No historical data available.")
+            st.warning("No historical market data available.")
             return
 
         missing = [
@@ -94,7 +93,16 @@ def render():
 
             return
 
-        prices = prices[tickers].dropna().sort_index()
+        prices = prices[tickers].copy()
+
+        prices = prices.replace(
+            [np.inf, -np.inf], np.nan
+        ).dropna().sort_index()
+
+        if (prices <= 0).any().any():
+
+            st.warning("Invalid stock price observations.")
+            return
 
         prices.columns = selected_assets
 
@@ -105,7 +113,8 @@ def render():
         if len(returns) < 100:
 
             st.warning(
-                "At least 100 daily observations are required."
+                "At least 100 daily return observations "
+                "are required."
             )
 
             return
@@ -139,20 +148,26 @@ def render():
         )
 
         # ====================================================
-        # PORTFOLIO CALCULATIONS
+        # PORTFOLIO PERFORMANCE FUNCTIONS
         # ====================================================
 
         def portfolio_performance(weights):
 
+            weights = np.asarray(weights)
+
             portfolio_return = np.dot(
-                weights, mean_returns
+                weights,
+                mean_returns.values
+            )
+
+            portfolio_variance = (
+                weights.T
+                @ covariance.values
+                @ weights
             )
 
             portfolio_volatility = np.sqrt(
-                max(
-                    weights.T @ covariance.values @ weights,
-                    0
-                )
+                max(portfolio_variance, 0)
             )
 
             sharpe_ratio = (
@@ -168,9 +183,13 @@ def render():
                 sharpe_ratio
             )
 
-        def objective_volatility(weights):
+        def objective_variance(weights):
 
-            return portfolio_performance(weights)[1]
+            return float(
+                weights.T
+                @ covariance.values
+                @ weights
+            )
 
         def objective_sharpe(weights):
 
@@ -183,12 +202,13 @@ def render():
             )
 
         # ====================================================
-        # OPTIMIZATION CONSTRAINTS
+        # PORTFOLIO CONSTRAINTS
         # ====================================================
 
         constraints = ({
             "type": "eq",
-            "fun": lambda weights: np.sum(weights) - 1
+            "fun": lambda weights:
+                np.sum(weights) - 1
         },)
 
         bounds = tuple(
@@ -198,16 +218,30 @@ def render():
         initial_weights = np.ones(n) / n
 
         # ====================================================
-        # MINIMUM VARIANCE PORTFOLIO
+        # MINIMUM RISK PORTFOLIO
         # ====================================================
 
         min_variance = minimize(
-            objective_volatility,
+            objective_variance,
             initial_weights,
             method="SLSQP",
             bounds=bounds,
-            constraints=constraints
+            constraints=constraints,
+            options={
+                "maxiter": 1000,
+                "ftol": 1e-12
+            }
         )
+
+        if not min_variance.success:
+
+            st.error(
+                "Minimum risk portfolio optimization failed."
+            )
+
+            return
+
+        min_risk_weights = min_variance.x
 
         # ====================================================
         # MAXIMUM SHARPE RATIO PORTFOLIO
@@ -218,18 +252,22 @@ def render():
             initial_weights,
             method="SLSQP",
             bounds=bounds,
-            constraints=constraints
+            constraints=constraints,
+            options={
+                "maxiter": 1000,
+                "ftol": 1e-12
+            }
         )
-
-        if not min_variance.success:
-
-            st.error("Minimum variance optimization failed.")
-            return
 
         if not max_sharpe.success:
 
-            st.error("Maximum Sharpe optimization failed.")
+            st.error(
+                "Maximum Sharpe portfolio optimization failed."
+            )
+
             return
+
+        max_sharpe_weights = max_sharpe.x
 
         # ====================================================
         # MAXIMUM RETURN PORTFOLIO
@@ -239,20 +277,168 @@ def render():
 
         max_return_weights[
             np.argmax(mean_returns.values)
-        ] = 1
+        ] = 1.0
+
+        # ====================================================
+        # EFFICIENT FRONTIER CALCULATION
+        # ====================================================
+
+        frontier_returns = []
+
+        frontier_volatility = []
+
+        frontier_weights = []
+
+        minimum_return = portfolio_performance(
+            min_risk_weights
+        )[0]
+
+        maximum_return = portfolio_performance(
+            max_return_weights
+        )[0]
+
+        targets = np.linspace(
+            minimum_return,
+            maximum_return,
+            100
+        )
+
+        for target in targets:
+
+            target_constraints = (
+                {
+                    "type": "eq",
+                    "fun": lambda w:
+                        np.sum(w) - 1
+                },
+                {
+                    "type": "eq",
+                    "fun": lambda w, t=target:
+                        np.dot(
+                            w,
+                            mean_returns.values
+                        ) - t
+                }
+            )
+
+            solution = minimize(
+                objective_variance,
+                min_risk_weights,
+                method="SLSQP",
+                bounds=bounds,
+                constraints=target_constraints,
+                options={
+                    "maxiter": 1000,
+                    "ftol": 1e-12
+                }
+            )
+
+            if (
+                solution.success
+                and abs(solution.x.sum() - 1) < 1e-6
+                and abs(
+                    np.dot(
+                        solution.x,
+                        mean_returns.values
+                    ) - target
+                ) < 1e-6
+            ):
+
+                ret, vol, sharpe = (
+                    portfolio_performance(solution.x)
+                )
+
+                frontier_returns.append(ret * 100)
+
+                frontier_volatility.append(vol * 100)
+
+                frontier_weights.append(
+                    solution.x.copy()
+                )
+
+        if len(frontier_weights) < 2:
+
+            st.error(
+                "Unable to construct the efficient frontier."
+            )
+
+            return
+
+        # ====================================================
+        # OPTIMAL PORTFOLIO - IDEAL POINT METHOD
+        # ====================================================
+
+        frontier_risk_array = np.array(
+            frontier_volatility
+        )
+
+        frontier_return_array = np.array(
+            frontier_returns
+        )
+
+        min_risk_value = frontier_risk_array.min()
+
+        max_risk_value = frontier_risk_array.max()
+
+        max_return_value = frontier_return_array.max()
+
+        min_return_value = frontier_return_array.min()
+
+        risk_range = max(
+            max_risk_value - min_risk_value,
+            1e-10
+        )
+
+        return_range = max(
+            max_return_value - min_return_value,
+            1e-10
+        )
+
+        normalized_risk = (
+            frontier_risk_array - min_risk_value
+        ) / risk_range
+
+        normalized_return_gap = (
+            max_return_value - frontier_return_array
+        ) / return_range
+
+        # Minimize the distance from the ideal point.
+
+        ideal_distance = np.sqrt(
+            normalized_risk ** 2
+            + normalized_return_gap ** 2
+        )
+
+        optimal_index = np.argmin(
+            ideal_distance
+        )
+
+        optimal_weights = frontier_weights[
+            optimal_index
+        ]
+
+        # ====================================================
+        # FINAL PORTFOLIOS
+        # ====================================================
 
         optimized_portfolios = {
+
             "Equal Weight": initial_weights,
-            "Minimum Variance": min_variance.x,
-            "Maximum Sharpe": max_sharpe.x,
+
+            "Minimum Risk": min_risk_weights,
+
+            "Maximum Sharpe": max_sharpe_weights,
+
+            "Optimal Portfolio": optimal_weights,
+
             "Maximum Return": max_return_weights
         }
 
         # ====================================================
-        # PORTFOLIO ALLOCATION
+        # PORTFOLIO ALLOCATION TABLE
         # ====================================================
 
-        st.subheader("Optimal Portfolio Allocation (%)")
+        st.subheader("Portfolio Weight Allocation (%)")
 
         allocation = pd.DataFrame(
             optimized_portfolios,
@@ -262,6 +448,56 @@ def render():
         st.dataframe(
             allocation.round(2),
             use_container_width=True
+        )
+
+        # ====================================================
+        # OPTIMAL PORTFOLIO SUMMARY
+        # ====================================================
+
+        opt_return, opt_risk, opt_sharpe = (
+            portfolio_performance(optimal_weights)
+        )
+
+        st.subheader("Optimal Portfolio Summary")
+
+        col1, col2, col3 = st.columns(3)
+
+        with col1:
+
+            st.metric(
+                "Annualized Mean Return",
+                f"{opt_return * 100:.2f}%"
+            )
+
+        with col2:
+
+            st.metric(
+                "Annualized Risk",
+                f"{opt_risk * 100:.2f}%"
+            )
+
+        with col3:
+
+            st.metric(
+                "Sharpe Ratio",
+                f"{opt_sharpe:.3f}"
+            )
+
+        optimal_allocation = pd.DataFrame({
+
+            "Bank": selected_assets,
+
+            "Weight (%)":
+                optimal_weights * 100,
+
+            "Investment (INR)":
+                optimal_weights * initial_investment
+        })
+
+        st.dataframe(
+            optimal_allocation.round(2),
+            use_container_width=True,
+            hide_index=True
         )
 
         # ====================================================
@@ -277,12 +513,17 @@ def render():
             )
 
             results.append({
+
                 "Portfolio": name,
-                "Annual Mean Return (%)":
+
+                "Annualized Mean Return (%)":
                     annual_return * 100,
-                "Annual Volatility (%)":
+
+                "Annualized Risk (%)":
                     volatility * 100,
-                "Sharpe Ratio": sharpe
+
+                "Sharpe Ratio":
+                    sharpe
             })
 
         results_df = pd.DataFrame(
@@ -297,140 +538,76 @@ def render():
         )
 
         # ====================================================
-        # MONTE CARLO PORTFOLIO SIMULATION
-        # ====================================================
-
-        rng = np.random.default_rng(42)
-
-        random_weights = rng.dirichlet(
-            np.ones(n),
-            size=simulations
-        )
-
-        simulated_returns = (
-            random_weights @ mean_returns.values
-        )
-
-        simulated_volatility = np.sqrt(
-            np.maximum(
-                np.einsum(
-                    "ij,jk,ik->i",
-                    random_weights,
-                    covariance.values,
-                    random_weights
-                ),
-                0
-            )
-        )
-
-        simulated_sharpe = np.divide(
-            simulated_returns - risk_free_rate,
-            simulated_volatility,
-            out=np.full(
-                simulations,
-                np.nan
-            ),
-            where=simulated_volatility > 0
-        )
-
-        # ====================================================
-        # EFFICIENT FRONTIER
-        # ====================================================
-
-        frontier_returns = []
-        frontier_volatility = []
-
-        minimum_return = portfolio_performance(
-            min_variance.x
-        )[0]
-
-        targets = np.linspace(
-            minimum_return,
-            mean_returns.max(),
-            50
-        )
-
-        for target in targets:
-
-            target_constraints = (
-                {
-                    "type": "eq",
-                    "fun": lambda w: np.sum(w) - 1
-                },
-                {
-                    "type": "eq",
-                    "fun": lambda w, t=target:
-                        np.dot(w, mean_returns.values) - t
-                }
-            )
-
-            solution = minimize(
-                objective_volatility,
-                initial_weights,
-                method="SLSQP",
-                bounds=bounds,
-                constraints=target_constraints
-            )
-
-            if solution.success:
-
-                frontier_returns.append(target * 100)
-
-                frontier_volatility.append(
-                    objective_volatility(solution.x) * 100
-                )
-
-        
-        # ====================================================
-        # EFFICIENT FRONTIER CHART
+        # CLEAN EFFICIENT FRONTIER CHART
         # ====================================================
 
         st.subheader("Efficient Frontier")
 
         fig = go.Figure()
 
-        # Efficient Frontier
-
         fig.add_trace(go.Scatter(
+
             x=frontier_volatility,
+
             y=frontier_returns,
+
             mode="lines",
+
             name="Efficient Frontier",
+
             line=dict(
-                color="white",
+                color="#E5E7EB",
                 width=3
+            ),
+
+            hovertemplate=(
+                "Risk: %{x:.2f}%<br>"
+                "Return: %{y:.2f}%"
+                "<extra>Efficient Frontier</extra>"
             )
         ))
 
-        # Selected optimal portfolios
-
         chart_portfolios = {
+
             "Minimum Risk": (
-                min_variance.x, "#00BFFF"
+                min_risk_weights,
+                "#00BFFF"
             ),
 
-            "Maximum Sharpe / Optimal Portfolio": (
-                max_sharpe.x, "#FFD700"
+            "Maximum Sharpe": (
+                max_sharpe_weights,
+                "#FFD700"
+            ),
+
+            "Optimal Portfolio": (
+                optimal_weights,
+                "#C084FC"
             ),
 
             "Maximum Return": (
-                max_return_weights, "#FF6347"
+                max_return_weights,
+                "#FF6347"
             )
         }
 
         for name, (weights, color) in chart_portfolios.items():
 
-            ret, vol, sharpe = portfolio_performance(
-                weights
+            ret, vol, sharpe = (
+                portfolio_performance(weights)
             )
 
             fig.add_trace(go.Scatter(
+
                 x=[vol * 100],
+
                 y=[ret * 100],
+
                 mode="markers",
+
                 name=name,
+
                 marker=dict(
-                    size=15,
+                    size=16,
                     color=color,
                     symbol="diamond",
                     line=dict(
@@ -438,38 +615,59 @@ def render():
                         width=1
                     )
                 ),
+
                 hovertemplate=(
                     f"<b>{name}</b><br>"
-                    f"Annual Return: {ret * 100:.2f}%<br>"
-                    f"Annual Risk: {vol * 100:.2f}%<br>"
+                    f"Return: {ret * 100:.2f}%<br>"
+                    f"Risk: {vol * 100:.2f}%<br>"
                     f"Sharpe Ratio: {sharpe:.3f}"
                     "<extra></extra>"
                 )
             ))
 
         fig.update_layout(
-            title="Banking Portfolio - Efficient Frontier",
-            xaxis_title="Annualized Risk (%)",
-            yaxis_title="Annualized Return (%)",
+
+            title=dict(
+                text="Banking Portfolio - Efficient Frontier",
+                font=dict(size=20),
+                x=0.02
+            ),
+
+            xaxis=dict(
+                title="Annualized Risk (%)",
+                tickformat=".1f",
+                ticksuffix="%",
+                automargin=True
+            ),
+
+            yaxis=dict(
+                title="Annualized Return (%)",
+                tickformat=".1f",
+                ticksuffix="%",
+                automargin=True
+            ),
+
             template="plotly_dark",
-            height=550,
+
+            height=580,
+
+            font=dict(size=13),
 
             legend=dict(
                 orientation="h",
                 x=0.5,
                 xanchor="center",
                 y=-0.20,
-                yanchor="top"
+                yanchor="top",
+                font=dict(size=12)
             ),
 
             margin=dict(
-                l=70,
+                l=75,
                 r=50,
-                t=70,
-                b=120
+                t=80,
+                b=130
             ),
-
-            font=dict(size=13),
 
             hovermode="closest"
         )
@@ -479,6 +677,12 @@ def render():
             use_container_width=True
         )
 
+        st.caption(
+            "The Optimal Portfolio is identified using "
+            "the Ideal Point Method, which balances "
+            "return maximization and risk minimization "
+            "with equal importance."
+        )
 
         # ====================================================
         # OUT-OF-SAMPLE PERFORMANCE
@@ -494,13 +698,17 @@ def render():
 
         for name, weights in optimized_portfolios.items():
 
-            portfolio_daily = test_returns.dot(weights)
+            portfolio_daily = test_returns.dot(
+                weights
+            )
 
             cumulative = (
                 1 + portfolio_daily
             ).cumprod()
 
-            growth[name] = cumulative * 100
+            growth[name] = (
+                cumulative * initial_investment
+            )
 
             annual_return = (
                 portfolio_daily.mean() * 252
@@ -522,17 +730,38 @@ def render():
                 cumulative.cummax().clip(lower=1)
             ) - 1
 
+            max_drawdown = drawdown.min()
+
+            cumulative_return = (
+                cumulative.iloc[-1] - 1
+            )
+
+            final_value = (
+                cumulative.iloc[-1]
+                * initial_investment
+            )
+
             test_results.append({
+
                 "Portfolio": name,
+
                 "Cumulative Return (%)":
-                    (cumulative.iloc[-1] - 1) * 100,
+                    cumulative_return * 100,
+
                 "Annualized Mean Return (%)":
                     annual_return * 100,
-                "Annualized Volatility (%)":
+
+                "Annualized Risk (%)":
                     annual_volatility * 100,
-                "Sharpe Ratio": sharpe,
+
+                "Sharpe Ratio":
+                    sharpe,
+
                 "Maximum Drawdown (%)":
-                    drawdown.min() * 100
+                    max_drawdown * 100,
+
+                "Final Value (INR)":
+                    final_value
             })
 
         test_df = pd.DataFrame(
@@ -545,34 +774,90 @@ def render():
         )
 
         # ====================================================
-        # INVESTMENT GROWTH CHART
+        # PORTFOLIO GROWTH CHART
         # ====================================================
 
         growth = pd.concat([
+
             pd.DataFrame(
-                {name: [100.0] for name in growth.columns},
+                {
+                    name: [initial_investment]
+                    for name in growth.columns
+                },
                 index=[train_returns.index[-1]]
             ),
+
             growth
         ])
 
+        st.subheader("Investment Growth Comparison")
+
         fig_growth = go.Figure()
+
+        line_colors = {
+
+            "Equal Weight": "#94A3B8",
+
+            "Minimum Risk": "#00BFFF",
+
+            "Maximum Sharpe": "#FFD700",
+
+            "Optimal Portfolio": "#C084FC",
+
+            "Maximum Return": "#FF6347"
+        }
 
         for name in growth.columns:
 
             fig_growth.add_trace(go.Scatter(
+
                 x=growth.index,
+
                 y=growth[name],
+
                 mode="lines",
-                name=name
+
+                name=name,
+
+                line=dict(
+                    color=line_colors[name],
+                    width=3
+                    if name == "Optimal Portfolio"
+                    else 2
+                )
             ))
 
         fig_growth.update_layout(
-            title="Out-of-Sample Growth of ₹100",
+
+            title=(
+                f"Growth of ₹{initial_investment:,} "
+                f"During Testing Period"
+            ),
+
             xaxis_title="Date",
+
             yaxis_title="Investment Value (INR)",
+
             template="plotly_dark",
-            hovermode="x unified"
+
+            hovermode="x unified",
+
+            height=500,
+
+            legend=dict(
+                orientation="h",
+                x=0.5,
+                xanchor="center",
+                y=-0.20,
+                yanchor="top"
+            ),
+
+            margin=dict(
+                l=75,
+                r=50,
+                t=80,
+                b=120
+            )
         )
 
         st.plotly_chart(
@@ -581,27 +866,97 @@ def render():
         )
 
         # ====================================================
+        # OPTIMIZATION METHODOLOGY
+        # ====================================================
+
+        with st.expander(
+            "Understanding Portfolio Optimization"
+        ):
+
+            st.markdown("""
+            **Minimum Risk Portfolio**
+
+            Minimizes portfolio variance without imposing
+            a target return.
+
+            **Maximum Sharpe Portfolio**
+
+            Maximizes excess return per unit of
+            portfolio volatility.
+
+            **Optimal Portfolio**
+
+            Uses the Ideal Point Method to identify
+            the best compromise between maximum return
+            and minimum risk.
+
+            Both objectives are normalized and assigned
+            equal importance.
+
+            **Maximum Return Portfolio**
+
+            Maximizes estimated portfolio return.
+            Without a risk constraint, it allocates the
+            portfolio to a highest-return asset.
+
+            **Efficient Frontier**
+
+            Represents portfolios offering minimum
+            possible risk for their respective
+            target returns.
+
+            **Equal Weight Portfolio**
+
+            Allocates an equal proportion of capital
+            to every selected bank.
+            """)
+
+        # ====================================================
         # DOWNLOAD RESULTS
         # ====================================================
 
-        st.download_button(
-            "Download Optimal Portfolio Weights",
-            allocation.to_csv().encode("utf-8"),
-            file_name="Optimal_Banking_Portfolio.csv",
-            mime="text/csv"
-        )
+        st.subheader("Download Optimization Results")
+
+        download1, download2 = st.columns(2)
+
+        with download1:
+
+            st.download_button(
+
+                "Download Portfolio Allocations",
+
+                allocation.to_csv().encode("utf-8"),
+
+                file_name="Banking_Portfolio_Weights.csv",
+
+                mime="text/csv"
+            )
+
+        with download2:
+
+            st.download_button(
+
+                "Download Performance Comparison",
+
+                test_df.to_csv().encode("utf-8"),
+
+                file_name="Portfolio_Performance.csv",
+
+                mime="text/csv"
+            )
 
         st.divider()
 
         st.caption(
-            "Source: Yahoo Finance. "
-            "Optimization assumes long-only portfolios, "
-            "full investment, daily rebalancing and "
-            "252 trading days per year. "
+            "Source: Yahoo Finance | NSE Banking Stocks. "
+            "Portfolio optimization assumes long-only "
+            "investments, full investment, daily rebalancing "
+            "and 252 trading days per year. "
+            "The first 70% of historical observations are "
+            "used for optimization and the remaining 30% "
+            "for performance testing. "
             "Transaction costs and taxes are excluded. "
-            "The first 70% of observations are used for "
-            "optimization and the remaining 30% for testing. "
-            "Historical estimates do not guarantee future results."
+            "Developed for academic and research purposes."
         )
 
     except Exception as e:
