@@ -8,23 +8,36 @@ from modules import portfolio
 from modules import analytics
 
 
-# ============================================================
-# ########## MAKE CHANGES HERE: APPLICATION CONFIGURATION ##########
-# ============================================================
-
 st.set_page_config(
-    page_title="FINA Template",
-    page_icon="📊",
+    page_title="Banking Sector Financial Analytics",
+    page_icon="🏦",
     layout="wide"
 )
+
+st.sidebar.title("Banking Analytics")
+st.sidebar.caption("City Union Bank & Peer Analysis")
 
 # ============================================================
 # ########## END CUSTOMIZATION ZONE ##########
 # ============================================================
 
 
-st.sidebar.title("FINA")
-st.sidebar.caption("Financial Analytics")
+    st.title("Banking Sector - Financial Analytics")
+
+    st.write(
+        "A comparative financial analytics project focusing on "
+        "City Union Bank, HDFC Bank, Federal Bank and Axis Bank."
+    )
+
+    st.markdown("**Primary Bank:** City Union Bank")
+
+    st.markdown(
+        "**Peer Banks:** HDFC Bank, Federal Bank and Axis Bank"
+    )
+
+    st.markdown(
+        "**Data Source:** Yahoo Finance | NSE Listed Stocks"
+    )
 
 # ============================================================
 # ########## MAKE CHANGES HERE: PAGE NAVIGATION ##########
