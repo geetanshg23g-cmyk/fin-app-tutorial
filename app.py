@@ -183,16 +183,26 @@ pages = {
 # ============================================================
 
 st.sidebar.markdown("""
-<style>
+<div class="academic-card">
 
-[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
-    gap: 0.55rem;
-}
+    <div class="academic-section">
+        <div class="academic-label">INSTITUTION</div>
+        <div class="academic-value">NMIMS Bengaluru</div>
+    </div>
 
-[data-testid="stSidebar"] hr {
-    margin: 10px 0;
-}
+    <div class="academic-section">
+        <div class="academic-label">FACULTY MENTOR</div>
+        <div class="academic-value">Dr. Neha Chhabra Roy</div>
+    </div>
 
+    <div class="academic-section">
+        <div class="academic-label">DEVELOPED BY</div>
+        <div class="team-name">HRSSGY QuantLab</div>
+        <div class="academic-value">Group 11</div>
+    </div>
+
+</div>
+""", unsafe_allow_html=True)
 .sidebar-brand {
     font-size: 24px;
     font-weight: 750;
