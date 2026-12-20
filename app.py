@@ -9,7 +9,6 @@ from modules import analytics
 from modules import portfolio_optimization
 
 
-
 # ============================================================
 # PAGE CONFIGURATION
 # ============================================================
@@ -23,7 +22,7 @@ st.set_page_config(
 
 
 # ============================================================
-# CUSTOM CSS STYLING
+# CUSTOM CSS
 # ============================================================
 
 CSS = """
@@ -68,7 +67,7 @@ CSS = """
     line-height: 1.5;
 }
 
-/* Academic information card */
+/* Academic information */
 
 .academic-card {
     background: linear-gradient(
@@ -117,7 +116,7 @@ CSS = """
     font-weight: 700;
 }
 
-/* Bank and equity cards */
+/* Bank cards */
 
 .bank-card {
     background: linear-gradient(
@@ -157,7 +156,7 @@ CSS = """
     font-size: 13px;
 }
 
-/* Analytical module cards */
+/* Module cards */
 
 .module-card {
     background: linear-gradient(
@@ -235,121 +234,68 @@ CSS = """
 </style>
 """
 
-st.markdown(CSS, unsafe_allow_html=True)
+st.markdown(
+    CSS,
+    unsafe_allow_html=True
+)
 
 
 # ============================================================
-# BANKING MODULES
+# PAGE NAVIGATION
 # ============================================================
 
-BANKING_PAGES = {
+pages = {
 
-    "Portfolio Analysis":
-        portfolio.render,
+    "Home": None,
 
-    "Portfolio Optimization":
-        portfolio_optimization.render,
+    "Portfolio Analysis": portfolio.render,
 
-    "GARCH Modelling":
-        garch.render,
+    "Portfolio Optimization": portfolio_optimization.render,
 
-    "Algorithmic Trading":
-        algorithmic_trading.render,
+    "GARCH Modelling": garch.render,
 
-    "Moving Averages":
-        moving_averages.render,
+    "Algorithmic Trading": algorithmic_trading.render,
 
-    "Financial Analytics":
-        analytics.render
+    "Moving Averages": moving_averages.render,
+
+    "Financial Analytics": analytics.render
 
 }
-
-
-# ============================================================
-# CROSS-SECTOR EQUITY MODULES
-# ============================================================
-
-EQUITY_PAGES = {
-
-    "HRSSGY Equity Portfolio":
-        equity_research.render_portfolio,
-
-    "Equity Portfolio Optimization":
-        equity_research.render_optimization,
-
-    "Algorithmic Trading Strategies":
-        equity_research.render_algorithmic,
-
-    "ARDL Econometric Modelling":
-        equity_research.render_ardl
-
-}
-
-
-BANKING_SECTION = "Banking Sector Research"
-
-EQUITY_SECTION = "Cross-Sector Equity Research"
 
 
 # ============================================================
 # SIDEBAR BRANDING
 # ============================================================
 
-st.sidebar.markdown(
-    """
+SIDEBAR_HTML = """
 <div class="sidebar-brand">Financial Analytics - 11</div>
-<div class="sidebar-subtitle">Quantitative Finance &amp; Research</div>
-""",
+<div class="sidebar-subtitle">Banking Sector Research &amp; Quantitative Analytics</div>
+"""
+
+st.sidebar.markdown(
+    SIDEBAR_HTML,
     unsafe_allow_html=True
 )
 
 st.sidebar.divider()
 
 
-# ============================================================
-# SIDEBAR NAVIGATION
-# ============================================================
+selected_page = st.sidebar.radio(
 
-selected_section = st.sidebar.radio(
-    "Research Section",
-    [
-        "Home",
-        BANKING_SECTION,
-        EQUITY_SECTION
-    ],
-    key="research_section"
+    "Navigation",
+
+    options=list(pages.keys()),
+
+    key="navigation"
+
 )
-
-
-if selected_section == BANKING_SECTION:
-
-    selected_page = st.sidebar.radio(
-        "Banking Modules",
-        list(BANKING_PAGES.keys()),
-        key="bank_page"
-    )
-
-
-elif selected_section == EQUITY_SECTION:
-
-    selected_page = st.sidebar.radio(
-        "Equity Modules",
-        list(EQUITY_PAGES.keys()),
-        key="equity_page"
-    )
-
-
-else:
-
-    selected_page = "Home"
 
 
 st.sidebar.divider()
 
 
 # ============================================================
-# ACADEMIC INFORMATION
-# IMPORTANT: KEEP HTML LEFT-ALIGNED
+# ACADEMIC INFORMATION CARD
 # ============================================================
 
 ACADEMIC_HTML = """
@@ -371,9 +317,13 @@ ACADEMIC_HTML = """
 """
 
 st.sidebar.markdown(
+
     ACADEMIC_HTML,
+
     unsafe_allow_html=True
+
 )
+
 
 st.sidebar.caption(
     "Yahoo Finance | NSE Listed Stocks"
@@ -417,6 +367,7 @@ body {
     border-radius: 18px;
     border: 1px solid #294158;
     color: #f8fafc;
+
     background:
         radial-gradient(
             ellipse at top right,
@@ -460,6 +411,7 @@ h1 {
         #5eead4,
         #60a5fa
     );
+
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -539,10 +491,10 @@ h1 {
 </div>
 
 <p class="description">
-    A quantitative financial research platform combining
-    banking sector analysis, cross-sector equity portfolios,
-    algorithmic trading, portfolio optimization and
-    econometric modelling.
+    An interactive quantitative financial research platform
+    analysing the performance, market volatility, financial
+    risk and portfolio behaviour of City Union Bank
+    and its selected peer banks.
 </p>
 
 <div class="credits">
@@ -552,6 +504,7 @@ h1 {
 </div>
 
 </section>
+
 
 <script>
 
@@ -575,9 +528,14 @@ let mouse = {
 };
 
 
+// ============================================================
+// CREATE PARTICLES
+// ============================================================
+
 function resizeCanvas() {
 
     width = hero.clientWidth;
+
     height = hero.clientHeight;
 
     const ratio = Math.min(
@@ -586,6 +544,7 @@ function resizeCanvas() {
     );
 
     canvas.width = width * ratio;
+
     canvas.height = height * ratio;
 
     ctx.setTransform(
@@ -604,9 +563,11 @@ function resizeCanvas() {
         particles.push({
 
             x: Math.random() * width,
+
             y: Math.random() * height,
 
             vx: (Math.random() - 0.5) * 0.6,
+
             vy: (Math.random() - 0.5) * 0.6
 
         });
@@ -615,6 +576,10 @@ function resizeCanvas() {
 
 }
 
+
+// ============================================================
+// CURSOR TRACKING
+// ============================================================
 
 hero.addEventListener(
     "pointermove",
@@ -638,13 +603,20 @@ hero.addEventListener(
     function() {
 
         mouse.x = -1000;
+
         mouse.y = -1000;
 
     }
 );
 
 
-function drawLine(x1, y1, x2, y2, opacity) {
+// ============================================================
+// DRAW CONNECTIONS
+// ============================================================
+
+function drawLine(
+    x1, y1, x2, y2, opacity
+) {
 
     ctx.beginPath();
 
@@ -662,6 +634,10 @@ function drawLine(x1, y1, x2, y2, opacity) {
 }
 
 
+// ============================================================
+// ANIMATE PARTICLES
+// ============================================================
+
 function animate() {
 
     ctx.clearRect(
@@ -674,12 +650,15 @@ function animate() {
     if (!reducedMotion) {
 
         const glow = ctx.createRadialGradient(
+
             mouse.x,
             mouse.y,
             0,
+
             mouse.x,
             mouse.y,
             200
+
         );
 
         glow.addColorStop(
@@ -701,7 +680,7 @@ function animate() {
     }
 
 
-    // Moving particles
+    // Particle movements
 
     for (let i = 0; i < particles.length; i++) {
 
@@ -710,7 +689,9 @@ function animate() {
         if (!reducedMotion) {
 
             p.x += p.vx;
+
             p.y += p.vy;
+
 
             if (p.x < 0 || p.x > width) {
 
@@ -722,6 +703,7 @@ function animate() {
                 );
 
             }
+
 
             if (p.y < 0 || p.y > height) {
 
@@ -748,18 +730,28 @@ function animate() {
             const q = particles[j];
 
             const distance = Math.hypot(
+
                 p.x - q.x,
+
                 p.y - q.y
+
             );
+
 
             if (distance < 100) {
 
                 drawLine(
+
                     p.x,
+
                     p.y,
+
                     q.x,
+
                     q.y,
+
                     (1 - distance / 100) * 0.27
+
                 );
 
             }
@@ -770,9 +762,13 @@ function animate() {
         // Connect particles to cursor
 
         const mouseDistance = Math.hypot(
+
             p.x - mouse.x,
+
             p.y - mouse.y
+
         );
+
 
         if (
             !reducedMotion &&
@@ -780,11 +776,17 @@ function animate() {
         ) {
 
             drawLine(
+
                 p.x,
+
                 p.y,
+
                 mouse.x,
+
                 mouse.y,
+
                 (1 - mouseDistance / 150) * 0.65
+
             );
 
         }
@@ -795,11 +797,17 @@ function animate() {
         ctx.beginPath();
 
         ctx.arc(
+
             p.x,
+
             p.y,
+
             1.5,
+
             0,
+
             Math.PI * 2
+
         );
 
         ctx.fillStyle = "#5eead4";
@@ -846,16 +854,23 @@ window.addEventListener(
 const words = [
 
     "banking performance.",
-    "equity portfolios.",
+
     "portfolio optimization.",
+
+    "market volatility.",
+
     "algorithmic trading.",
-    "ARDL econometrics.",
-    "financial risk."
+
+    "financial risk.",
+
+    "quantitative finance."
 
 ];
 
 let wordIndex = 0;
+
 let letterIndex = 0;
+
 let deleting = false;
 
 
@@ -933,24 +948,16 @@ if (!reducedMotion) {
 # NAVIGATION CALLBACK
 # ============================================================
 
-def open_module(section, page):
+def open_module(page_name):
 
-    st.session_state["research_section"] = section
-
-    if section == BANKING_SECTION:
-
-        st.session_state["bank_page"] = page
-
-    else:
-
-        st.session_state["equity_page"] = page
+    st.session_state["navigation"] = page_name
 
 
 # ============================================================
-# STOCK CARD FUNCTION
+# BANK CARD FUNCTION
 # ============================================================
 
-def stock_card(name, ticker, description):
+def bank_card(name, ticker, description):
 
     html = f"""
 <div class="bank-card">
@@ -961,8 +968,11 @@ def stock_card(name, ticker, description):
 """
 
     st.markdown(
+
         html,
+
         unsafe_allow_html=True
+
     )
 
 
@@ -970,12 +980,7 @@ def stock_card(name, ticker, description):
 # MODULE CARD FUNCTION
 # ============================================================
 
-def module_card(
-    icon,
-    title,
-    description,
-    section
-):
+def module_card(icon, title, description):
 
     html = f"""
 <div class="module-card">
@@ -986,16 +991,26 @@ def module_card(
 """
 
     st.markdown(
+
         html,
+
         unsafe_allow_html=True
+
     )
 
+
     st.button(
+
         "Open Module",
-        key=f"{section}_{title}",
+
+        key=f"open_{title}",
+
         on_click=open_module,
-        args=(section, title),
+
+        args=(title,),
+
         use_container_width=True
+
     )
 
 
@@ -1007,58 +1022,79 @@ if selected_page == "Home":
 
 
     # ========================================================
-    # ANIMATED BANNER
+    # ANIMATED HERO
     # ========================================================
 
     components.html(
+
         HERO_HTML,
+
         height=360,
+
         scrolling=False
+
     )
 
 
     # ========================================================
-    # BANKING INSTITUTIONS
+    # SELECTED BANKS
     # ========================================================
 
     st.subheader("Selected Banking Institutions")
+
 
     bank1, bank2, bank3, bank4 = st.columns(4)
 
 
     with bank1:
 
-        stock_card(
+        bank_card(
+
             "City Union Bank",
+
             "CUB.NS",
+
             "Primary Bank"
+
         )
 
 
     with bank2:
 
-        stock_card(
+        bank_card(
+
             "HDFC Bank",
+
             "HDFCBANK.NS",
+
             "Peer Bank"
+
         )
 
 
     with bank3:
 
-        stock_card(
+        bank_card(
+
             "Federal Bank",
+
             "FEDERALBNK.NS",
+
             "Peer Bank"
+
         )
 
 
     with bank4:
 
-        stock_card(
+        bank_card(
+
             "Axis Bank",
+
             "AXISBANK.NS",
+
             "Peer Bank"
+
         )
 
 
@@ -1066,7 +1102,7 @@ if selected_page == "Home":
 
 
     # ========================================================
-    # BANKING SECTOR RESEARCH MODULES
+    # ANALYTICAL MODULES
     # ========================================================
 
     st.header("Banking Sector Research")
@@ -1082,10 +1118,8 @@ if selected_page == "Home":
 
             "Portfolio Analysis",
 
-            "Analyse portfolio allocation, returns, "
-            "risk and diversification.",
-
-            BANKING_SECTION
+            "Analyse portfolio allocation, historical "
+            "returns, volatility and diversification."
 
         )
 
@@ -1098,10 +1132,8 @@ if selected_page == "Home":
 
             "Portfolio Optimization",
 
-            "Explore efficient frontier, optimal portfolios, "
-            "maximum Sharpe ratio and minimum risk.",
-
-            BANKING_SECTION
+            "Explore the efficient frontier, minimum risk, "
+            "maximum Sharpe ratio and optimal portfolios."
 
         )
 
@@ -1115,9 +1147,7 @@ if selected_page == "Home":
             "GARCH Modelling",
 
             "Estimate conditional volatility and "
-            "evaluate time-varying financial risk.",
-
-            BANKING_SECTION
+            "evaluate time-varying financial risk."
 
         )
 
@@ -1133,10 +1163,8 @@ if selected_page == "Home":
 
             "Algorithmic Trading",
 
-            "Backtest rule-based trading strategies and "
-            "compare historical performance.",
-
-            BANKING_SECTION
+            "Backtest rule-based trading strategies "
+            "and compare historical performance."
 
         )
 
@@ -1149,10 +1177,8 @@ if selected_page == "Home":
 
             "Moving Averages",
 
-            "Explore historical stock trends and "
-            "moving average indicators.",
-
-            BANKING_SECTION
+            "Explore historical price trends and "
+            "moving average indicators."
 
         )
 
@@ -1165,10 +1191,8 @@ if selected_page == "Home":
 
             "Financial Analytics",
 
-            "Analyse descriptive statistics, historical "
-            "returns and stock correlations.",
-
-            BANKING_SECTION
+            "Compare descriptive statistics, "
+            "historical returns and stock correlations."
 
         )
 
@@ -1177,182 +1201,7 @@ if selected_page == "Home":
 
 
     # ========================================================
-    # CROSS-SECTOR EQUITY RESEARCH
-    # ========================================================
-
-    st.header("Cross-Sector Equity Research")
-
-    st.write(
-        "A six-stock equity research portfolio constructed "
-        "using the initials of HRSSGY Group 11."
-    )
-
-
-    stock1, stock2, stock3 = st.columns(3)
-
-
-    with stock1:
-
-        stock_card(
-
-            "HCL Technologies",
-
-            "HCLTECH.NS",
-
-            "Information Technology"
-
-        )
-
-
-    with stock2:
-
-        stock_card(
-
-            "Reliance Industries",
-
-            "RELIANCE.NS",
-
-            "Diversified Conglomerate"
-
-        )
-
-
-    with stock3:
-
-        stock_card(
-
-            "Sun Pharma",
-
-            "SUNPHARMA.NS",
-
-            "Pharmaceuticals"
-
-        )
-
-
-    stock4, stock5, stock6 = st.columns(3)
-
-
-    with stock4:
-
-        stock_card(
-
-            "Shree Cement",
-
-            "SHREECEM.NS",
-
-            "Cement"
-
-        )
-
-
-    with stock5:
-
-        stock_card(
-
-            "Godrej Consumer",
-
-            "GODREJCP.NS",
-
-            "FMCG"
-
-        )
-
-
-    with stock6:
-
-        stock_card(
-
-            "YES Bank",
-
-            "YESBANK.NS",
-
-            "Banking"
-
-        )
-
-
-    # ========================================================
-    # CROSS-SECTOR ANALYTICAL MODULES
-    # ========================================================
-
-    st.subheader("Equity Research Modules")
-
-    eq1, eq2 = st.columns(2)
-
-
-    with eq1:
-
-        module_card(
-
-            "💼",
-
-            "HRSSGY Equity Portfolio",
-
-            "Explore the performance, risk and correlations "
-            "of six selected NSE-listed stocks.",
-
-            EQUITY_SECTION
-
-        )
-
-
-    with eq2:
-
-        module_card(
-
-            "🎯",
-
-            "Equity Portfolio Optimization",
-
-            "Construct efficient portfolios using historical "
-            "returns, covariance and target-return optimization.",
-
-            EQUITY_SECTION
-
-        )
-
-
-    eq3, eq4 = st.columns(2)
-
-
-    with eq3:
-
-        module_card(
-
-            "⚙️",
-
-            "Algorithmic Trading Strategies",
-
-            "Backtest SMA, RSI, MACD and volume-based "
-            "trading strategies.",
-
-            EQUITY_SECTION
-
-        )
-
-
-    with eq4:
-
-        module_card(
-
-            "📐",
-
-            "ARDL Econometric Modelling",
-
-            "Evaluate autoregressive distributed lag models, "
-            "regression coefficients and statistical significance.",
-
-            EQUITY_SECTION
-
-        )
-
-
-    st.divider()
-
-
-    # ========================================================
-    # PROJECT INFORMATION
+    # ABOUT THE PROJECT
     # ========================================================
 
     st.subheader("About the Project")
@@ -1365,19 +1214,24 @@ if selected_page == "Home":
 
         "at NMIMS Bengaluru under the guidance of "
 
-        "Dr. Neha Chhabra Roy. The application combines "
+        "Dr. Neha Chhabra Roy. The project applies "
 
-        "financial analytics, portfolio theory, econometrics "
+        "quantitative finance, statistical modelling and "
 
-        "and quantitative modelling."
+        "portfolio theory to the Indian banking sector."
 
     )
 
 
+    # ========================================================
+    # FOOTER
+    # ========================================================
+
     st.markdown(
+
         """
 <div class="project-footer">
-<strong>HRSSGY QuantLab</strong> | Group 11
+<strong>HRSSGY QuantLab | Group 11</strong>
 <br>
 NMIMS Bengaluru
 <br>
@@ -1390,23 +1244,16 @@ For educational and academic research purposes only.
 This application does not constitute investment advice.
 </div>
 """,
+
         unsafe_allow_html=True
+
     )
 
 
 # ============================================================
-# RENDER BANKING MODULE
+# RENDER SELECTED MODULE
 # ============================================================
 
-elif selected_section == BANKING_SECTION:
+else:
 
-    BANKING_PAGES[selected_page]()
-
-
-# ============================================================
-# RENDER EQUITY MODULE
-# ============================================================
-
-elif selected_section == EQUITY_SECTION:
-
-    EQUITY_PAGES[selected_page]()
+    pages[selected_page]()
