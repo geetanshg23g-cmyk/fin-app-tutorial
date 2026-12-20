@@ -179,16 +179,99 @@ pages = {
 
 
 # ============================================================
-# SIDEBAR
+# SIDEBAR NAVIGATION
 # ============================================================
 
-st.sidebar.title("Financial Analytics - 11")
+st.sidebar.markdown("""
+<style>
 
-st.sidebar.caption(
-    "Banking Sector Research & Quantitative Analytics"
-)
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+    gap: 0.55rem;
+}
+
+[data-testid="stSidebar"] hr {
+    margin: 10px 0;
+}
+
+.sidebar-brand {
+    font-size: 24px;
+    font-weight: 750;
+    color: #5eead4;
+    line-height: 1.2;
+    margin-bottom: 5px;
+}
+
+.sidebar-subtitle {
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.5;
+    margin-bottom: 5px;
+}
+
+.academic-card {
+    background: linear-gradient(
+        145deg,
+        #142438,
+        #101c2b
+    );
+    padding: 16px;
+    border: 1px solid #30455a;
+    border-radius: 12px;
+    margin-top: 8px;
+}
+
+.academic-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #94a3b8;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.academic-value {
+    color: #f1f5f9;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.academic-section {
+    padding: 9px 0;
+    border-bottom: 1px solid #2c3e50;
+}
+
+.academic-section:first-child {
+    padding-top: 0;
+}
+
+.academic-section:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.team-name {
+    color: #5eead4;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+</style>
+
+<div class="sidebar-brand">
+    Financial Analytics - 11
+</div>
+
+<div class="sidebar-subtitle">
+    Quantitative Finance & Research
+</div>
+
+""", unsafe_allow_html=True)
+
 
 st.sidebar.divider()
+
+
+# Navigation
 
 selected_page = st.sidebar.radio(
     "Navigation",
@@ -196,28 +279,56 @@ selected_page = st.sidebar.radio(
     key="navigation"
 )
 
-st.sidebar.divider()
-
-st.sidebar.markdown("**Institution**")
-st.sidebar.write("NMIMS Bengaluru")
-
-st.sidebar.markdown("**Faculty Mentor**")
-st.sidebar.write("Dr. Neha Chhabra Roy")
-
-st.sidebar.markdown("**Development Team**")
-st.sidebar.write("HRSSGY | Group 11")
 
 st.sidebar.divider()
+
+
+# Academic Information
+
+st.sidebar.markdown("""
+<div class="academic-card">
+
+    <div class="academic-section">
+        <div class="academic-label">
+            INSTITUTION
+        </div>
+        <div class="academic-value">
+            NMIMS Bengaluru
+        </div>
+    </div>
+
+    <div class="academic-section">
+        <div class="academic-label">
+            FACULTY MENTOR
+        </div>
+        <div class="academic-value">
+            Dr. Neha Chhabra Roy
+        </div>
+    </div>
+
+    <div class="academic-section">
+        <div class="academic-label">
+            DEVELOPED BY
+        </div>
+        <div class="team-name">
+            HRSSGY QuantLab
+        </div>
+        <div class="academic-value">
+            Group 11
+        </div>
+    </div>
+
+</div>
+""", unsafe_allow_html=True)
+
 
 st.sidebar.caption(
-    "Data Source: Yahoo Finance | NSE Listed Stocks"
+    "Data Source: Yahoo Finance"
 )
 
 st.sidebar.caption(
     "For academic and educational purposes only."
 )
-
-
 # ============================================================
 # ANIMATED HOMEPAGE
 # ============================================================
