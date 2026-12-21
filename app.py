@@ -261,8 +261,9 @@ pages = {
 
     "Financial Analytics": analytics.render,
     
-    "HRSSGY Equity Portfolio": stock_portfolio.render
-
+    "HRSSGY Equity Portfolio": stock_portfolio.render,
+    
+    "Credit Risk & Loan Default Prediction": credit_risk.render,
 }
 
 
