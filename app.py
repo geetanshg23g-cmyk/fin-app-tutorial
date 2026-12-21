@@ -7,6 +7,7 @@ from modules import algorithmic_trading
 from modules import portfolio
 from modules import analytics
 from modules import portfolio_optimization
+from modules import stock_portfolio
 
 
 # ============================================================
