@@ -259,7 +259,9 @@ pages = {
 
     "Moving Averages": moving_averages.render,
 
-    "Financial Analytics": analytics.render
+    "Financial Analytics": analytics.render,
+    
+    "HRSSGY Equity Portfolio": stock_portfolio.render
 
 }
 
