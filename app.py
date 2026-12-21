@@ -336,44 +336,25 @@ st.sidebar.divider()
 
 st.sidebar.markdown("""
 <div class="academic-card">
-
-    <div class="academic-section">
-        <div class="academic-label">
-            INSTITUTION
-        </div>
-        <div class="academic-value">
-            NMIMS Bengaluru
-        </div>
-    </div>
-
-    <div class="academic-section">
-        <div class="academic-label">
-            FACULTY MENTOR
-        </div>
-        <div class="academic-value">
-            Dr. Neha Chhabra Roy
-        </div>
-    </div>
-
-    <div class="academic-section">
-        <div class="academic-label">
-            DEVELOPED BY
-        </div>
-        <div class="team-name">
-            HRSSGY QuantLab
-        </div>
-        <div class="academic-value">
-            Group 11
-        </div>
-    </div>
-
+<div class="academic-section">
+<div class="academic-label">INSTITUTION</div>
+<div class="academic-value">NMIMS Bengaluru</div>
+</div>
+<div class="academic-section">
+<div class="academic-label">FACULTY MENTOR</div>
+<div class="academic-value">Dr. Neha Chhabra Roy</div>
+</div>
+<div class="academic-section">
+<div class="academic-label">DEVELOPED BY</div>
+<div class="team-name">HRSSGY QuantLab</div>
+<div class="academic-value">Group 11</div>
+</div>
 </div>
 """, unsafe_allow_html=True)
 
 st.sidebar.caption(
     "Academic Research | Educational Use Only"
 )
-
 
 # ============================================================
 # ANIMATED HOMEPAGE HERO
