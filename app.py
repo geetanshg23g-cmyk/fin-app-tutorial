@@ -916,22 +916,18 @@ if selected_page == "Home":
         scrolling=False
     )
 
-    st.subheader("Selected Banking Institutions")
+     st.subheader("Selected Banking Institutions")
 
     banks = {
-
         "City Union Bank": "CUB.NS",
         "HDFC Bank": "HDFCBANK.NS",
         "Federal Bank": "FEDERALBNK.NS",
         "Axis Bank": "AXISBANK.NS"
-
     }
 
     columns = st.columns(4)
 
-    for index, (bank, ticker) in enumerate(
-        banks.items()
-    ):
+    for index, (bank, ticker) in enumerate(banks.items()):
 
         bank_type = (
             "Primary Bank"
@@ -942,23 +938,11 @@ if selected_page == "Home":
         with columns[index]:
 
             st.markdown(
-                f"""
-                <div class="bank-card">
-
-                    <span class="ticker">
-                        {ticker}
-                    </span>
-
-                    <strong>
-                        {bank}
-                    </strong>
-
-                    <span>
-                        {bank_type}
-                    </span>
-
-                </div>
-                """,
+                f'<div class="bank-card">'
+                f'<span class="ticker">{ticker}</span>'
+                f'<strong>{bank}</strong>'
+                f'<span>{bank_type}</span>'
+                f'</div>',
                 unsafe_allow_html=True
             )
 
