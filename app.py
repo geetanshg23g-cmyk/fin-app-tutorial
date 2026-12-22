@@ -2,6 +2,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 import importlib
 import importlib.util
+from html import escape
 
 
 # ============================================================
@@ -17,7 +18,7 @@ st.set_page_config(
 
 
 # ============================================================
-# PROFESSIONAL UI STYLING
+# CSS STYLING
 # ============================================================
 
 st.markdown("""
@@ -47,7 +48,7 @@ st.markdown("""
 .brand-sub {
     color: #94a3b8;
     font-size: 12px;
-    margin-top: 3px;
+    margin-top: 4px;
     margin-bottom: 12px;
 }
 
@@ -59,8 +60,12 @@ st.markdown("""
 }
 
 .academic-section {
-    padding: 9px 0;
+    padding: 10px 0;
     border-bottom: 1px solid #2c3e50;
+}
+
+.academic-section:first-child {
+    padding-top: 0;
 }
 
 .academic-section:last-child {
@@ -91,11 +96,8 @@ st.markdown("""
 
 .bank-card, .module-card {
     background: linear-gradient(
-        145deg,
-        #14283d,
-        #101d2c
+        145deg, #14283d, #101d2c
     );
-
     border: 1px solid #30475d;
     border-radius: 13px;
     padding: 18px;
@@ -110,7 +112,7 @@ st.markdown("""
 }
 
 .bank-card {
-    min-height: 115px;
+    min-height: 125px;
 }
 
 .bank-card strong {
@@ -125,9 +127,14 @@ st.markdown("""
     font-size: 12px;
 }
 
+.bank-type {
+    font-size: 12px;
+    color: #aebfd0;
+}
+
 .module-card {
-    min-height: 140px;
-    margin-top: 10px;
+    min-height: 125px;
+    margin-top: 8px;
 }
 
 .module-card strong {
@@ -139,7 +146,7 @@ st.markdown("""
 .module-card p {
     color: #bdcddd;
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.5;
     margin: 0;
 }
 
@@ -210,7 +217,6 @@ MODULE_GROUPS = {
 
         "ARDL Modelling":
             ("ardl", "render"),
-
     },
 
     "Risk Management & Machine Learning": {
@@ -229,7 +235,6 @@ MODULE_GROUPS = {
 
         "Machine Learning Analysis":
             ("classification", "render"),
-
     },
 
     "Cross-Sector Equity Research": {
@@ -248,23 +253,20 @@ MODULE_GROUPS = {
 
         "Equity ARDL Modelling":
             ("equity_research", "render_ardl"),
-
     }
 }
 
 
 # ============================================================
-# CHECK AVAILABLE MODULES
+# AVAILABLE MODULE DETECTION
 # ============================================================
 
 def module_exists(module_name):
 
     try:
-        return (
-            importlib.util.find_spec(
-                f"modules.{module_name}"
-            ) is not None
-        )
+        return importlib.util.find_spec(
+            f"modules.{module_name}"
+        ) is not None
 
     except (ImportError, ModuleNotFoundError, ValueError):
         return False
@@ -272,20 +274,18 @@ def module_exists(module_name):
 
 available_groups = {}
 
-for category, modules in MODULE_GROUPS.items():
+for category, module_list in MODULE_GROUPS.items():
 
     available_modules = {}
 
-    for name, configuration in modules.items():
+    for name, configuration in module_list.items():
 
         module_name, function_name = configuration
 
         if module_exists(module_name):
-
             available_modules[name] = configuration
 
     if available_modules:
-
         available_groups[category] = available_modules
 
 
@@ -293,13 +293,13 @@ for category, modules in MODULE_GROUPS.items():
 # SIDEBAR BRANDING
 # ============================================================
 
-st.sidebar.markdown("""
-<div class="brand">QuantLab</div>
-
-<div class="brand-sub">
-Financial Intelligence &amp; Quantitative Research
-</div>
-""", unsafe_allow_html=True)
+st.sidebar.markdown(
+    '<div class="brand">QuantLab</div>'
+    '<div class="brand-sub">'
+    'Financial Intelligence &amp; Quantitative Research'
+    '</div>',
+    unsafe_allow_html=True
+)
 
 
 # ============================================================
@@ -326,7 +326,6 @@ else:
         key=f"page_{selected_section}"
     )
 
-
 st.sidebar.divider()
 
 
@@ -334,41 +333,45 @@ st.sidebar.divider()
 # ACADEMIC INFORMATION
 # ============================================================
 
-st.sidebar.markdown("""
-<div class="academic-card">
-<div class="academic-section">
-<div class="academic-label">INSTITUTION</div>
-<div class="academic-value">NMIMS Bengaluru</div>
-</div>
-<div class="academic-section">
-<div class="academic-label">FACULTY MENTOR</div>
-<div class="academic-value">Dr. Neha Chhabra Roy</div>
-</div>
-<div class="academic-section">
-<div class="academic-label">DEVELOPED BY</div>
-<div class="team-name">HRSSGY QuantLab</div>
-<div class="academic-value">Group 11</div>
-</div>
-</div>
-""", unsafe_allow_html=True)
+st.sidebar.markdown(
+    '<div class="academic-card">'
+
+    '<div class="academic-section">'
+    '<div class="academic-label">INSTITUTION</div>'
+    '<div class="academic-value">NMIMS Bengaluru</div>'
+    '</div>'
+
+    '<div class="academic-section">'
+    '<div class="academic-label">FACULTY MENTOR</div>'
+    '<div class="academic-value">Dr. Neha Chhabra Roy</div>'
+    '</div>'
+
+    '<div class="academic-section">'
+    '<div class="academic-label">DEVELOPED BY</div>'
+    '<div class="team-name">HRSSGY QuantLab</div>'
+    '<div class="academic-value">Group 11</div>'
+    '</div>'
+
+    '</div>',
+    unsafe_allow_html=True
+)
 
 st.sidebar.caption(
     "Academic Research | Educational Use Only"
 )
 
+
 # ============================================================
-# ANIMATED HOMEPAGE HERO
+# ANIMATED HOMEPAGE
 # ============================================================
 
 HERO = """
 <!DOCTYPE html>
-
 <html>
-
 <head>
 
 <meta name="viewport"
-content="width=device-width, initial-scale=1">
+      content="width=device-width, initial-scale=1">
 
 <style>
 
@@ -385,9 +388,9 @@ body {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    height: 330px;
+    height: 340px;
     border-radius: 18px;
-    padding: 32px 38px;
+    padding: 30px 36px;
 
     background:
         radial-gradient(
@@ -461,8 +464,8 @@ p {
 @media(max-width: 550px) {
 
     .hero {
-        padding: 22px;
-        height: 330px;
+        padding: 20px;
+        height: 340px;
     }
 
     h1 {
@@ -476,7 +479,6 @@ p {
     p {
         font-size: 12px;
     }
-
 }
 
 </style>
@@ -490,7 +492,7 @@ p {
 <canvas id="particles"></canvas>
 
 <div class="eyebrow">
-NMIMS BENGALURU &nbsp; | &nbsp; GROUP 11
+NMIMS BENGALURU | GROUP 11
 </div>
 
 <h1>QuantLab</h1>
@@ -551,11 +553,10 @@ function resize() {
     particles = Array.from(
         {
             length: Math.min(
-                70,
+                65,
                 Math.max(25, Math.floor(width / 15))
             )
         },
-
         () => ({
             x: Math.random() * width,
             y: Math.random() * height,
@@ -563,7 +564,6 @@ function resize() {
             vy: (Math.random() - 0.5) * 0.6
         })
     );
-
 }
 
 hero.addEventListener("pointermove", event => {
@@ -572,14 +572,11 @@ hero.addEventListener("pointermove", event => {
 
     mouse.x = event.clientX - rect.left;
     mouse.y = event.clientY - rect.top;
-
 });
 
 hero.addEventListener("pointerleave", () => {
-
     mouse.x = -1000;
     mouse.y = -1000;
-
 });
 
 function drawLine(x1, y1, x2, y2, opacity) {
@@ -593,7 +590,6 @@ function drawLine(x1, y1, x2, y2, opacity) {
 
     ctx.lineWidth = 0.7;
     ctx.stroke();
-
 }
 
 function animate() {
@@ -603,27 +599,21 @@ function animate() {
     if (!reducedMotion) {
 
         const glow = ctx.createRadialGradient(
-            mouse.x,
-            mouse.y,
-            0,
-            mouse.x,
-            mouse.y,
-            180
+            mouse.x, mouse.y, 0,
+            mouse.x, mouse.y, 180
         );
 
         glow.addColorStop(
-            0,
-            "rgba(45,212,191,0.20)"
+            0, "rgba(45,212,191,0.20)"
         );
 
         glow.addColorStop(
-            1,
-            "rgba(45,212,191,0)"
+            1, "rgba(45,212,191,0)"
         );
 
         ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, width, height);
 
+        ctx.fillRect(0, 0, width, height);
     }
 
     particles.forEach((particle, i) => {
@@ -633,20 +623,19 @@ function animate() {
             particle.x += particle.vx;
             particle.y += particle.vy;
 
-            if (
-                particle.x < 0 ||
-                particle.x > width
-            ) {
+            if (particle.x < 0 || particle.x > width) {
                 particle.vx *= -1;
+                particle.x = Math.max(
+                    0, Math.min(width, particle.x)
+                );
             }
 
-            if (
-                particle.y < 0 ||
-                particle.y > height
-            ) {
+            if (particle.y < 0 || particle.y > height) {
                 particle.vy *= -1;
+                particle.y = Math.max(
+                    0, Math.min(height, particle.y)
+                );
             }
-
         }
 
         ctx.beginPath();
@@ -662,11 +651,7 @@ function animate() {
         ctx.fillStyle = "#5eead4";
         ctx.fill();
 
-        for (
-            let j = i + 1;
-            j < particles.length;
-            j++
-        ) {
+        for (let j = i + 1; j < particles.length; j++) {
 
             const other = particles[j];
 
@@ -684,9 +669,7 @@ function animate() {
                     other.y,
                     (1 - distance / 110) * 0.3
                 );
-
             }
-
         }
 
         const mouseDistance = Math.hypot(
@@ -694,10 +677,7 @@ function animate() {
             particle.y - mouse.y
         );
 
-        if (
-            !reducedMotion &&
-            mouseDistance < 150
-        ) {
+        if (!reducedMotion && mouseDistance < 150) {
 
             drawLine(
                 particle.x,
@@ -706,28 +686,23 @@ function animate() {
                 mouse.y,
                 (1 - mouseDistance / 150) * 0.7
             );
-
         }
-
     });
 
     if (!reducedMotion) {
         requestAnimationFrame(animate);
     }
-
 }
 
 resize();
 animate();
 
 window.addEventListener("resize", () => {
-
     resize();
 
     if (reducedMotion) {
         animate();
     }
-
 });
 
 
@@ -759,8 +734,7 @@ function typeWriter() {
 
     let speed = deleting ? 30 : 65;
 
-    if (!deleting &&
-        characterIndex < word.length) {
+    if (!deleting && characterIndex < word.length) {
 
         characterIndex++;
 
@@ -780,11 +754,9 @@ function typeWriter() {
         wordIndex = (
             wordIndex + 1
         ) % words.length;
-
     }
 
     setTimeout(typeWriter, speed);
-
 }
 
 if (!reducedMotion) {
@@ -799,40 +771,58 @@ if (!reducedMotion) {
 
 
 # ============================================================
+# BANKING INSTITUTIONS
+# ============================================================
+
+BANKS = {
+    "City Union Bank": "CUB.NS",
+    "HDFC Bank": "HDFCBANK.NS",
+    "Federal Bank": "FEDERALBNK.NS",
+    "Axis Bank": "AXISBANK.NS"
+}
+
+
+# ============================================================
 # MODULE DESCRIPTIONS
 # ============================================================
 
 DESCRIPTIONS = {
 
     "Portfolio Analysis":
-        "Compare portfolio performance, returns, risk and diversification.",
+        "Compare allocations, returns, risk and diversification.",
 
     "Portfolio Optimization":
-        "Explore efficient frontiers, minimum-risk and optimal portfolios.",
+        "Explore efficient frontiers, minimum risk and optimal portfolios.",
 
     "GARCH Modelling":
-        "Estimate financial volatility and volatility persistence.",
+        "Estimate conditional volatility and financial risk.",
 
     "Algorithmic Trading":
-        "Backtest systematic trading strategies using historical data.",
+        "Backtest systematic trading strategies.",
 
     "Moving Averages":
-        "Analyse price trends and simple moving average indicators.",
+        "Analyse historical prices and moving average indicators.",
 
     "Financial Analytics":
-        "Compare descriptive statistics, returns and asset correlations.",
+        "Compare descriptive statistics, returns and correlations.",
 
     "Bank Fundamentals":
-        "Explore the financial fundamentals of banking institutions.",
+        "Explore profitability, capital adequacy and asset quality.",
 
     "Bank Valuation":
-        "Compare banking valuation measures and financial performance.",
+        "Compare banking valuation measures.",
+
+    "ARDL & Econometric Analysis":
+        "Study dynamic relationships between financial time series.",
+
+    "ARDL Modelling":
+        "Evaluate autoregressive distributed lag relationships.",
 
     "Credit Risk & Loan Default Prediction":
-        "Explore credit classification and default prediction models.",
+        "Explore credit classification and loan default prediction.",
 
     "Market Risk Analysis":
-        "Measure market exposure, volatility and potential losses.",
+        "Measure market volatility and potential losses.",
 
     "Banking Stress Testing":
         "Evaluate hypothetical adverse banking scenarios.",
@@ -843,32 +833,25 @@ DESCRIPTIONS = {
     "Machine Learning Analysis":
         "Compare Logistic Regression, Decision Tree and Random Forest.",
 
-    "ARDL & Econometric Analysis":
-        "Study dynamic relationships between financial time series.",
-
-    "ARDL Modelling":
-        "Evaluate autoregressive distributed lag relationships.",
-
     "HRSSGY Stock Portfolio":
-        "Analyse the portfolio of stocks selected using group initials.",
+        "Analyse stocks selected using the initials of Group 11.",
 
     "HRSSGY Equity Portfolio":
-        "Explore cross-sector diversification and equity returns.",
+        "Explore cross-sector equity diversification.",
 
     "Equity Portfolio Optimization":
-        "Calculate efficient allocations across selected equity stocks.",
+        "Calculate efficient equity portfolio allocations.",
 
     "Equity Algorithmic Trading":
-        "Compare rule-based trading strategies across equity stocks.",
+        "Compare systematic trading strategies.",
 
     "Equity ARDL Modelling":
-        "Analyse lagged relationships across equity market returns."
-
+        "Analyse econometric relationships across selected stocks."
 }
 
 
 # ============================================================
-# NAVIGATION FUNCTIONS
+# NAVIGATION CALLBACK
 # ============================================================
 
 def navigate_to(section, page):
@@ -878,6 +861,34 @@ def navigate_to(section, page):
     st.session_state[f"page_{section}"] = page
 
 
+# ============================================================
+# BANK CARD FUNCTION
+# ============================================================
+
+def display_bank_card(bank, ticker, bank_type):
+
+    bank = escape(bank)
+    ticker = escape(ticker)
+    bank_type = escape(bank_type)
+
+    html = (
+        f'<div class="bank-card">'
+        f'<span class="ticker">{ticker}</span>'
+        f'<strong>{bank}</strong>'
+        f'<span class="bank-type">{bank_type}</span>'
+        f'</div>'
+    )
+
+    st.markdown(
+        html,
+        unsafe_allow_html=True
+    )
+
+
+# ============================================================
+# MODULE CARD FUNCTION
+# ============================================================
+
 def display_module_card(section, title):
 
     description = DESCRIPTIONS.get(
@@ -885,13 +896,15 @@ def display_module_card(section, title):
         "Explore quantitative financial analysis."
     )
 
+    html = (
+        f'<div class="module-card">'
+        f'<strong>{escape(title)}</strong>'
+        f'<p>{escape(description)}</p>'
+        f'</div>'
+    )
+
     st.markdown(
-        f"""
-        <div class="module-card">
-            <strong>{title}</strong>
-            <p>{description}</p>
-        </div>
-        """,
+        html,
         unsafe_allow_html=True
     )
 
@@ -905,29 +918,25 @@ def display_module_card(section, title):
 
 
 # ============================================================
-# HOME PAGE
+# HOME PAGE FUNCTION
 # ============================================================
 
-if selected_page == "Home":
+def render_home():
 
     components.html(
         HERO,
-        height=340,
+        height=350,
         scrolling=False
     )
 
-st.subheader("Selected Banking Institutions")
-
-    banks = {
-        "City Union Bank": "CUB.NS",
-        "HDFC Bank": "HDFCBANK.NS",
-        "Federal Bank": "FEDERALBNK.NS",
-        "Axis Bank": "AXISBANK.NS"
-    }
+    st.subheader("Selected Banking Institutions")
 
     columns = st.columns(4)
 
-    for index, (bank, ticker) in enumerate(banks.items()):
+    for column, (bank, ticker) in zip(
+        columns,
+        BANKS.items()
+    ):
 
         bank_type = (
             "Primary Bank"
@@ -935,43 +944,38 @@ st.subheader("Selected Banking Institutions")
             else "Peer Bank"
         )
 
-        with columns[index]:
+        with column:
 
-            st.markdown(
-                f'<div class="bank-card">'
-                f'<span class="ticker">{ticker}</span>'
-                f'<strong>{bank}</strong>'
-                f'<span>{bank_type}</span>'
-                f'</div>',
-                unsafe_allow_html=True
+            display_bank_card(
+                bank,
+                ticker,
+                bank_type
             )
 
     st.divider()
 
-    for category, modules in available_groups.items():
+    for category, module_list in available_groups.items():
 
         st.subheader(category)
 
         if category == "Cross-Sector Equity Research":
 
             st.caption(
-                "Equity research based on the "
-                "initials of HRSSGY Group 11."
+                "Six stocks selected using the initials "
+                "of HRSSGY Group 11."
             )
 
-        module_names = list(modules.keys())
+        module_names = list(module_list.keys())
 
-        for start in range(
-            0,
-            len(module_names),
-            3
-        ):
+        for start in range(0, len(module_names), 3):
+
+            batch = module_names[start:start + 3]
 
             columns = st.columns(3)
 
             for column, module_title in zip(
                 columns,
-                module_names[start:start + 3]
+                batch
             ):
 
                 with column:
@@ -983,10 +987,21 @@ st.subheader("Selected Banking Institutions")
 
         st.divider()
 
+    if not available_groups:
+
+        st.warning(
+            "No analytical modules were found. "
+            "Please check the modules folder."
+        )
+
 
 # ============================================================
-# RENDER SELECTED ANALYTICAL MODULE
+# RENDER SELECTED PAGE
 # ============================================================
+
+if selected_page == "Home":
+
+    render_home()
 
 else:
 
@@ -1015,9 +1030,8 @@ else:
         else:
 
             st.error(
-                f"The module {module_name}.py "
-                f"does not contain a callable "
-                f"{function_name}() function."
+                f"{module_name}.py does not contain "
+                f"a callable {function_name}() function."
             )
 
     except Exception as e:
@@ -1027,8 +1041,8 @@ else:
         )
 
         st.info(
-            "Check the module file, its dependencies "
-            "and its render function."
+            "Check the selected module file, "
+            "its dependencies and render function."
         )
 
 
@@ -1036,29 +1050,13 @@ else:
 # FOOTER
 # ============================================================
 
-st.markdown("""
-<div class="footer">
-
-    <strong>
-        QuantLab
-    </strong>
-
-    <br>
-
-    HRSSGY | Group 11 | NMIMS Bengaluru
-
-    <br>
-
-    Faculty Mentor: Dr. Neha Chhabra Roy
-
-    <br>
-
-    © 2026 QuantLab · Academic Research Project
-
-    <br>
-
-    For educational and research purposes only.
-    Not an investment recommendation.
-
-</div>
-""", unsafe_allow_html=True)
+st.markdown(
+    '<div class="footer">'
+    '<strong>QuantLab</strong><br>'
+    'HRSSGY | Group 11 | NMIMS Bengaluru<br>'
+    'Faculty Mentor: Dr. Neha Chhabra Roy<br>'
+    '© 2026 QuantLab | Academic Research Project<br>'
+    'For educational and research purposes only.'
+    '</div>',
+    unsafe_allow_html=True
+)
