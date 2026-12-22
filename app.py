@@ -916,7 +916,7 @@ if selected_page == "Home":
         scrolling=False
     )
 
-     st.subheader("Selected Banking Institutions")
+st.subheader("Selected Banking Institutions")
 
     banks = {
         "City Union Bank": "CUB.NS",
